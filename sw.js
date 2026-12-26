@@ -1,8 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.19';
+const VERSION = '1.20';
 const NOTES = [
-  'Nel Profilo trovi la guida all’uso: dal primo utilizzo ad allenamento, storico, PDF e backup.',
-  'Spiega anche i carichi suggeriti e cosa fare quando una macchina è occupata.'
+  '“usa questi carichi” non salva più serie mai fatte: nello storico finiscono solo quelle che spunti o scrivi tu.',
+  'Prima di terminare, l’app ti dice quante serie copiate non hai spuntato.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;

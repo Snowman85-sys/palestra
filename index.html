@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.19">
+<meta name="palestra-edition" content="online-1.20">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1316,10 +1316,10 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       '<h2>Registrare le serie</h2><p>Le righe sono già pronte, una per ogni serie prevista.</p>' +
       '<ol><li>Scrivi peso e ripetizioni che hai fatto davvero.</li><li>Tocca il numero della serie, nella colonna <strong>Fatta</strong>. Parte il recupero e, se hai battuto un record, l’app te lo dice.</li></ol>' +
       '<ul><li>Il simbolo ' + icon(copySetIcon) + ' copia il valore nella serie sotto.</li><li><strong>Serie extra</strong> aggiunge una riga con i valori dell’ultima.</li><li><strong>usa questi carichi</strong> riempie le righe con pesi e ripetizioni della volta scorsa.</li><li>Negli esercizi cardio registri minuti e distanza.</li></ul>' +
-      note('Vengono salvate tutte le righe compilate, anche senza spunta. Se usi “usa questi carichi” o “Serie extra”, correggi i numeri o elimina le righe che non hai fatto.') +
+      note('Nello storico finiscono le serie che spunti e quelle in cui scrivi i numeri. Le righe riempite dall’app, per esempio con “usa questi carichi” o “Serie extra”, contano solo dopo la spunta o una correzione.') +
       '<h2>Le note</h2><p>Tocca ' + icon(ICONS.note) + ' per scrivere un appunto sull’esercizio, come l’altezza del sedile o la presa. Lo ritrovi in tutte le schede che lo contengono.</p>' +
       '<h2>Uscire e rientrare</h2><p>Puoi cambiare sezione o chiudere l’app: l’allenamento resta aperto con le serie scritte e il tempo totale continua a contare.</p>' +
-      '<h2>Terminare</h2><p>Tocca <strong>Termina e salva</strong> e conferma. Le righe vuote vengono scartate. Subito dopo vedi <strong>Com’è andata</strong>: record battuti e confronto di volume, serie e durata con l’ultima volta che hai fatto lo stesso giorno.</p>' +
+      '<h2>Terminare</h2><p>Tocca <strong>Termina e salva</strong> e conferma. Le righe vuote e quelle solo copiate vengono scartate: la conferma ti dice quante sono. Subito dopo vedi <strong>Com’è andata</strong>: record battuti e confronto di volume, serie e durata con l’ultima volta che hai fatto lo stesso giorno.</p>' +
       '<p><strong>Annulla</strong> invece chiude l’allenamento e ne perde le serie. Anche qui l’app chiede conferma.</p>' },
 
     { id: 'cambiare', title: 'Macchina occupata? Cambia al volo', sub: 'Sostituire, spostare e aggiungere durante l’allenamento', go: ['#/', 'Vai ad Allenamento'], html: () =>
@@ -2067,8 +2067,10 @@ const ICONS = {
    STORICO — HELPER CARICHI
    ============================================================ */
 const SET_FIELDS = ['kg', 'reps', 'min', 'km', 'sec'];
-// Una riga riempita solo dal suggerimento non è una serie fatta.
-const setHasData = (set) => !set.hint && SET_FIELDS.some((key) => set[key] != null);
+const setFilled = (set) => SET_FIELDS.some((key) => set[key] != null);
+// Una riga riempita dall'app (hint) è una serie fatta solo se la spunti o ne scrivi i numeri.
+const setHasData = (set) => (!set.hint || !!set.done) && setFilled(set);
+const asHint = (set) => (setFilled(set) ? { ...set, hint: true } : set);
 const isCardio = (exId) => exById(exId)?.group === 'Cardio';
 const isTimed = (exId) => { const ex = exById(exId); return !!ex && ex.group !== 'Cardio' && (ex.timed ?? ex.name === 'Plank'); };
 // Prima gli esercizi a tempo si segnavano nelle ripetizioni: leggile come secondi.
@@ -2939,7 +2941,7 @@ const PalestraQuick = (() => {
     const session = db.activeSession;
     const day = sessionDay(session);
     const item = day?.items.find((i) => i.exId === exId);
-    const rows = previous.map((set) => setForMode(exId, set));
+    const rows = previous.map((set) => asHint(setForMode(exId, set)));
     while (rows.length < count(item?.series)) rows.push({ kg: null, reps: null });
     return rows;
   }
@@ -3658,7 +3660,7 @@ function renderActiveSession() {
     '</div>';
   html += PalestraWorkout.panel(as, items.length > 0);
   html += PalestraPep.lineHTML('session');
-  html += '<p class="quick-session-hint">Serie già pronte: inserisci kg e ripetizioni eseguite. Le righe vuote non finiscono nello storico.</p>';
+  html += '<p class="quick-session-hint">Serie già pronte: inserisci kg e ripetizioni eseguite. Nello storico finiscono solo le serie spuntate o scritte da te.</p>';
 
   if (!items.length) {
     html += '<div class="empty-state">' + ICONS.list + '<h3>Giorno vuoto</h3><p>Questo giorno non ha esercizi. Aggiungili qui o dalla scheda.</p>' +
@@ -3819,7 +3821,7 @@ function toggleSetDone(button) {
   if (!set) return;
   const cardio = isCardio(exId);
   const need = isTimed(exId) ? 'sec' : 'reps';
-  if (!set.done && (cardio ? !setHasData(set) : set[need] == null)) {
+  if (!set.done && (cardio ? !setFilled(set) : set[need] == null)) {
     toast(cardio ? 'Scrivi prima minuti o distanza' : need === 'sec' ? 'Scrivi prima i secondi' : 'Scrivi prima le ripetizioni');
     button.closest('[data-setrow]').querySelector(cardio ? 'input' : '[data-field="' + need + '"]').focus();
     return;
@@ -3871,7 +3873,7 @@ function bindActiveSession(el) {
     const sets = getInput(exId);
     // precompila con l'ultima serie inserita o con l'ultimo utilizzo
     const source = sets.length ? sets[sets.length - 1] : lastSessionWith(exId)?.entry.sets[0];
-    sets.push(setForMode(exId, source || {}));
+    sets.push(asHint(setForMode(exId, source || {})));
     saveDB();
     refreshSets(exId);
   }));
@@ -3901,7 +3903,7 @@ function bindActiveSession(el) {
     as.entries[exId] = PalestraQuick.prefill(exId, last.entry.sets);
     saveDB();
     refreshSets(exId);
-    toast('Carichi caricati');
+    toast('Carichi copiati: spunta le serie che fai');
   }));
 
   el.querySelectorAll('[data-deload-fill]').forEach((b) => b.addEventListener('click', () => {
@@ -3940,12 +3942,14 @@ function bindActiveSession(el) {
       if (clean.length) entries.push({ exId, sets: clean.map(cleanSet), ...PalestraIntensity.snapshot(day, exId) });
     }
     if (!entries.length) {
-      openConfirm('Niente da salvare', 'Non hai registrato nessuna serie. Terminare comunque l\'allenamento senza salvarlo?', 'Termina senza salvare', () => { db.activeSession = null; stopAllRest(); saveDB(); render(); });
+      openConfirm('Niente da salvare', 'Non hai spuntato né scritto nessuna serie. Terminare comunque l\'allenamento senza salvarlo?', 'Termina senza salvare', () => { db.activeSession = null; stopAllRest(); saveDB(); render(); });
       return;
     }
     const done = entries.reduce((total, entry) => total + entry.sets.length, 0);
-    const empty = Object.values(as.entries).reduce((total, sets) => total + sets.length, 0) - done;
+    const rows = Object.values(as.entries).flat();
+    const copied = rows.filter((set) => setFilled(set) && !setHasData(set)).length, empty = rows.length - done - copied;
     openConfirm('Terminare l’allenamento?', 'Hai registrato ' + done + ' serie' + ' in ' + entries.length + (entries.length === 1 ? ' esercizio.' : ' esercizi.') +
+      (copied ? ' Serie solo copiate, senza spunta: ' + copied + ', non verranno salvate.' : '') +
       (empty ? ' Righe ancora vuote: ' + empty + ', non verranno salvate.' : ''), 'Termina e salva', () => {
     if (db.activeSession !== as) return;
     PalestraWorkout.markCompleted();
@@ -4674,8 +4678,11 @@ document.getElementById('app').addEventListener('click', (event) => {
   const target = button.closest('[data-setrow]').nextElementSibling?.querySelector('[data-field="' + key + '"]');
   const value = db.activeSession.entries[exId]?.[index]?.[key];
   if (!target || !Number.isFinite(value)) return;
+  const written = setHasData(db.activeSession.entries[exId][index + 1] || {});
   target.value = String(value).replace('.', ',');
   target.dispatchEvent(new Event('input', { bubbles: true }));
+  // Copiare non è scrivere: una riga non ancora compilata resta da confermare.
+  if (!written) { db.activeSession.entries[exId][index + 1].hint = true; saveDB(); }
   toast(({ kg: 'Peso copiato', reps: 'Ripetizioni copiate', min: 'Minuti copiati', sec: 'Secondi copiati', km: 'Distanza copiata' })[key] + ' nella serie ' + (index + 2));
 });
 
