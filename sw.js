@@ -1,8 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.18';
+const VERSION = '1.19';
 const NOTES = [
-  'Palestra ora si apre dall’icona sulla schermata Home e funziona anche senza rete.',
-  'Gli aggiornamenti arrivano da soli, con un avviso che ti dice cosa cambia.'
+  'Nel Profilo trovi la guida all’uso: dal primo utilizzo ad allenamento, storico, PDF e backup.',
+  'Spiega anche i carichi suggeriti e cosa fare quando una macchina è occupata.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;

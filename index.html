@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.18">
+<meta name="palestra-edition" content="online-1.19">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -749,6 +749,29 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 .report h3 { margin:18px 0 6px; font-size:15px; }
 .report p, .report li { font-size:14px; line-height:1.55; }
 .report ul { padding-left:18px; list-style:disc; }
+/* ---------- Guida all'uso ---------- */
+.guide-card, .guide-list a { display:flex; align-items:center; gap:14px; }
+.guide-card svg, .guide-list svg { width:22px; height:22px; flex:none; color:var(--color-primary); }
+.guide-card > span:nth-child(2), .guide-list a > span { flex:1; min-width:0; }
+.guide-card strong, .guide-list strong { display:block; line-height:1.35; }
+.guide-card small, .guide-list small { display:block; margin-top:3px; font-size:var(--text-sm); line-height:1.4; color:#a9adb4; }
+.guide-list { padding-block:6px; }
+.guide-list a { min-height:44px; padding:14px 0; }
+.guide-list a + a { border-top:1px solid var(--color-divider); }
+.guide-head { justify-content:flex-start; align-items:flex-start; }
+.guide-head .btn-icon { margin-left:-10px; flex:none; }
+.guide-text { line-height:1.6; overflow-wrap:break-word; }
+.guide-text h2 { margin:30px 0 8px; font-size:var(--text-lg); font-weight:700; line-height:1.3; }
+.guide-text > h2:first-child { margin-top:0; }
+.guide-text h3 { margin:18px 0 6px; font-size:var(--text-base); font-family:var(--font-body); font-weight:700; }
+.guide-text p { margin:10px 0; }
+.guide-text ol, .guide-text ul { margin:10px 0; padding-left:24px; }
+.guide-text li { margin:8px 0; }
+.guide-text a { color:#ffb45d; text-decoration:underline; text-underline-offset:3px; }
+.guide-text .guide-note { margin:18px 0; padding:12px 16px; border:1px solid rgba(255,180,93,.4); border-radius:13px; background:rgba(255,180,93,.08); }
+.guide-icon { display:inline-block; vertical-align:-4px; color:#ffb45d; }
+.guide-icon svg { width:19px; height:19px; }
+.guide-end { display:grid; gap:10px; margin-top:32px; }
 </style>
 </head>
 <body>
@@ -1251,6 +1274,158 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
     card.querySelector('[data-pep-next]').focus({ preventScroll: true });
   });
   window.PalestraPep = { cardHTML, lineHTML, line, greeting, openCollection };
+})();
+
+</script>
+<script>
+/* Guida all'uso: solo testo, sempre disponibile senza rete. Se cambi una funzione, aggiorna qui il suo capitolo. */
+(() => {
+  'use strict';
+  // Le icone vengono lette solo quando si apre la guida: sono definite più avanti.
+  const icon = (svg) => '<span class="guide-icon" aria-hidden="true">' + svg + '</span>';
+  const note = (html) => '<p class="guide-note">' + html + '</p>';
+  const to = (id, text) => '<a href="#/guida/' + id + '">' + text + '</a>';
+
+  const chapters = [
+    { id: 'primo-utilizzo', title: 'Primo utilizzo', sub: 'Installa l’app e preparala in pochi minuti', go: ['#/profilo', 'Vai al Profilo'], html: () =>
+      '<h2>1. Metti Palestra sulla schermata Home</h2>' +
+      '<p>Fallo prima di inserire qualsiasi dato. Il browser e l’app sulla Home tengono archivi separati: quello che scrivi in uno non compare nell’altro.</p>' +
+      '<h3>iPhone e iPad</h3><ol><li>Apri l’indirizzo di Palestra in <strong>Safari</strong>.</li><li>Tocca <strong>Condividi</strong> (il quadrato con la freccia in su). Se non lo vedi, tocca prima i tre puntini.</li><li>Scegli <strong>Aggiungi alla schermata Home</strong> e conferma con <strong>Aggiungi</strong>.</li></ol>' +
+      '<h3>Android</h3><ol><li>Apri l’indirizzo in <strong>Chrome</strong> e tocca i tre puntini.</li><li>Scegli <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>: il nome può cambiare da telefono a telefono.</li></ol>' +
+      '<p>Da qui in poi apri Palestra sempre dalla sua icona. Dopo la prima apertura funziona anche senza rete.</p>' +
+      '<h2>2. Compila il profilo</h2><p>In <strong>Profilo</strong> tocca <strong>Compila profilo</strong> e inserisci nome, età e sesso. È facoltativo.</p>' +
+      '<p>Se hai già un backup di Palestra, usa <strong>Importa backup</strong> nella stessa pagina e ritrovi tutto. Come funziona è spiegato in ' + to('dati', 'I tuoi dati e il backup') + '.</p>' +
+      '<h2>3. Scegli quanti giorni allenarti</h2><p>In <strong>Storico</strong>, scheda <strong>Andamento</strong>, imposta l’<strong>Obiettivo settimanale</strong>. La schermata Allenamento ti mostra a che punto sei e da quante settimane di fila lo raggiungi.</p>' +
+      '<h2>4. Crea la prima scheda</h2><p>Senza una scheda non puoi iniziare un allenamento. Il prossimo capitolo ti accompagna passo per passo.</p>' +
+      '<h2>Le cinque sezioni</h2><ul><li><strong>Allenamento</strong>: da qui inizi e registri l’allenamento.</li><li><strong>Schede</strong>: i tuoi programmi, divisi in giorni.</li><li><strong>Storico</strong>: allenamenti fatti, progressi e riepiloghi.</li><li><strong>Esercizi</strong>: l’elenco degli esercizi, che puoi ampliare.</li><li><strong>Profilo</strong>: dati personali, peso, misure, backup e questa guida.</li></ul>' },
+
+    { id: 'scheda', title: 'Creare la scheda', sub: 'Giorni, esercizi, serie e tecniche', go: ['#/schede', 'Vai alle Schede'], html: () =>
+      '<h2>La prima scheda</h2><ol><li>In <strong>Schede</strong> tocca <strong>Nuova</strong>.</li><li>Scrivi un nome, per esempio “Push Pull Legs”, e scegli il numero di giorni.</li><li>Tocca <strong>Crea scheda</strong>. Trovi i giorni già pronti: Giorno A, Giorno B e così via. Per rinominarli tocca il nome e scrivi.</li></ol>' +
+      '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>Cerca per nome o filtra per gruppo, poi tocca tutti gli esercizi che ti servono: puoi sceglierne più di uno.</li><li>Apri <strong>Impostazioni comuni</strong> per dare a tutti le stesse serie, ripetizioni e recupero.</li><li>Tocca <strong>Aggiungi</strong>.</li></ol>' +
+      '<p>Se un esercizio manca, tocca <strong>Crea nuovo</strong>: finisce nell’elenco e nella scheda insieme.</p>' +
+      '<h2>Serie, ripetizioni e recupero</h2><p>Ogni esercizio ha i suoi tre campi, che puoi correggere quando vuoi. Le modifiche si salvano da sole.</p>' +
+      '<ul><li><strong>Rip</strong>: scrivi un numero (10) o un intervallo (8-10). Con altri testi, come “max”, l’app non può suggerirti i carichi.</li><li><strong>Recupero (s)</strong>: i secondi di pausa tra le serie. Se lo lasci vuoto, durante l’allenamento non avrai il timer.</li></ul>' +
+      '<h2>Riordinare e modificare</h2><ul><li>Trascina un esercizio dal nome, oppure toccalo e usa <strong>Sposta su</strong> e <strong>Sposta giù</strong>.</li><li>La X toglie l’esercizio dal giorno. Lo storico non cambia.</li><li>La freccia ' + icon(ICONS.up) + ' accanto al nome del giorno lo sposta prima degli altri.</li><li><strong>Copia scheda</strong> ne crea una uguale da modificare: utile quando cambi programma ma non tutto.</li></ul>' +
+      '<h2>Tecniche di intensità</h2><p>Sotto ogni esercizio tocca <strong>+ Tecnica di intensità</strong>.</p>' +
+      '<ul><li><strong>Superserie</strong>: abbina due esercizi da alternare senza pausa. Il recupero si imposta sul secondo.</li><li><strong>Drop set</strong>: indichi quante riduzioni fare e di che percentuale.</li><li><strong>Rest-pause</strong>: aggiunge un pulsante per la micro-pausa dentro la serie.</li><li><strong>Personalizzata</strong>: un nome e una nota scelti da te.</li></ul>' },
+
+    { id: 'allenamento', title: 'Allenarsi con la scheda', sub: 'Dall’inizio al salvataggio', go: ['#/', 'Vai ad Allenamento'], html: () =>
+      '<h2>Iniziare</h2><p>Nella schermata <strong>Allenamento</strong> hai due strade:</p>' +
+      '<ul><li><strong>Inizia ora</strong>, nel riquadro “Prossimo allenamento”: l’app propone il giorno che segue l’ultimo fatto e il cronometro parte subito.</li><li>Tocca un giorno qualsiasi dall’elenco: vedi prima gli esercizi, poi parti con <strong>Inizia allenamento</strong>.</li></ul>' +
+      '<p>Il numero tra parentesi accanto a ogni giorno dice quante volte l’hai completato.</p>' +
+      '<h2>Registrare le serie</h2><p>Le righe sono già pronte, una per ogni serie prevista.</p>' +
+      '<ol><li>Scrivi peso e ripetizioni che hai fatto davvero.</li><li>Tocca il numero della serie, nella colonna <strong>Fatta</strong>. Parte il recupero e, se hai battuto un record, l’app te lo dice.</li></ol>' +
+      '<ul><li>Il simbolo ' + icon(copySetIcon) + ' copia il valore nella serie sotto.</li><li><strong>Serie extra</strong> aggiunge una riga con i valori dell’ultima.</li><li><strong>usa questi carichi</strong> riempie le righe con pesi e ripetizioni della volta scorsa.</li><li>Negli esercizi cardio registri minuti e distanza.</li></ul>' +
+      note('Vengono salvate tutte le righe compilate, anche senza spunta. Se usi “usa questi carichi” o “Serie extra”, correggi i numeri o elimina le righe che non hai fatto.') +
+      '<h2>Le note</h2><p>Tocca ' + icon(ICONS.note) + ' per scrivere un appunto sull’esercizio, come l’altezza del sedile o la presa. Lo ritrovi in tutte le schede che lo contengono.</p>' +
+      '<h2>Uscire e rientrare</h2><p>Puoi cambiare sezione o chiudere l’app: l’allenamento resta aperto con le serie scritte e il tempo totale continua a contare.</p>' +
+      '<h2>Terminare</h2><p>Tocca <strong>Termina e salva</strong> e conferma. Le righe vuote vengono scartate. Subito dopo vedi <strong>Com’è andata</strong>: record battuti e confronto di volume, serie e durata con l’ultima volta che hai fatto lo stesso giorno.</p>' +
+      '<p><strong>Annulla</strong> invece chiude l’allenamento e ne perde le serie. Anche qui l’app chiede conferma.</p>' },
+
+    { id: 'cambiare', title: 'Macchina occupata? Cambia al volo', sub: 'Sostituire, spostare e aggiungere durante l’allenamento', go: ['#/', 'Vai ad Allenamento'], html: () =>
+      '<p>Durante l’allenamento la matita ' + icon(editIcon) + ' accanto a ogni esercizio apre tutte le modifiche.</p>' +
+      '<h2>Fare un esercizio alternativo</h2><ol><li>Tocca la matita dell’esercizio che non puoi fare.</li><li>Tocca <strong>Sostituisci</strong>.</li><li>In cima all’elenco trovi gli esercizi segnati <strong>Stesso muscolo</strong>. Tocca quello che preferisci.</li></ol>' +
+      '<p>Il nuovo esercizio prende il posto del vecchio con le stesse serie e lo stesso recupero. Se l’avevi già fatto in passato, vedi anche i suoi ultimi carichi. Le serie che avevi già completato con il primo esercizio restano salvate.</p>' +
+      '<h2>Farlo più tardi</h2><p>Se basta aspettare che la macchina si liberi, apri la matita e tocca <strong>Sposta giù</strong>.</p>' +
+      '<h2>Cambiare serie, ripetizioni o recupero</h2><p>Scrivi i nuovi valori nella stessa finestra e tocca <strong>Salva</strong>.</p>' +
+      '<h2>Aggiungere o togliere</h2><ul><li><strong>Aggiungi esercizio</strong> è in fondo all’allenamento.</li><li><strong>Togli</strong>, dentro la matita, elimina l’esercizio da oggi.</li></ul>' +
+      note('Le modifiche valgono solo per oggi. Per renderle definitive spunta <strong>Applica anche alla scheda</strong> prima di sostituire, spostare, togliere o salvare. Quando aggiungi un esercizio la voce è <strong>Aggiungi anche alla scheda</strong>.') },
+
+    { id: 'timer', title: 'Timer ed esercizi a tempo', sub: 'Recupero, suoni e plank', go: ['#/profilo', 'Vai al Profilo'], html: () =>
+      '<h2>Il recupero parte da solo</h2><p>Quando spunti una serie parte il conto alla rovescia, in una barra in basso. Servono due cose: l’esercizio deve avere un recupero e in <strong>Profilo</strong> deve essere attivo <strong>Avvia il recupero quando spunto una serie</strong>.</p>' +
+      '<h2>Avviarlo a mano</h2><ul><li>Il pulsante con i secondi, per esempio ' + icon(ICONS.timer) + ' <strong>90s</strong>, avvia un timer semplice. Toccalo di nuovo per fermarlo.</li><li><strong>ext</strong> apre il timer a schermo intero: puoi aggiungere o togliere 10 secondi e ridurlo alla barra con <strong>Riduci</strong>.</li></ul>' +
+      '<h2>I suoni</h2><p>Il timer esteso e la barra suonano negli ultimi 5 secondi e alla fine. Dal timer esteso puoi spegnere l’audio.</p>' +
+      '<p>Dove il dispositivo lo permette trovi anche <strong>Suona anche in silenzioso</strong>. Se la musica si ferma quando parte il timer, prova a disattivarlo.</p>' +
+      note('Con lo schermo bloccato il timer non può suonare. Con il timer esteso o la barra aperti l’app cerca di tenere lo schermo acceso.') +
+      '<h2>Esercizi a tempo</h2><p>Il plank si misura già in secondi. Per farlo con un altro esercizio, tocca il cronometro ' + icon(ICONS.timer) + ' accanto al suo nome nella sezione <strong>Esercizi</strong>.</p>' +
+      '<p>Durante l’allenamento il pulsante <strong>Avvia</strong> ti dà 5 secondi per prepararti, poi parte il conto alla rovescia. Alla fine scrive i secondi e spunta la serie. Se ti fermi prima, registra il tempo che hai tenuto.</p>' },
+
+    { id: 'carichi', title: 'Carichi suggeriti e scarico', sub: 'Quando aumentare, quando rallentare', go: ['#/storico', 'Vai allo Storico'], html: () =>
+      '<h2>Come nasce il suggerimento</h2><p>L’app guarda l’ultima volta che hai fatto l’esercizio, con qualsiasi scheda, e la confronta con le serie e le ripetizioni previste oggi.</p>' +
+      '<p>Esempio con 3 serie da 8-10, l’ultima volta a 60 kg:</p>' +
+      '<ul><li><strong>Hai fatto 10, 10, 10</strong>: obiettivo raggiunto, oggi l’app propone 62,5 kg. Tocca <strong>+2,5 kg</strong> per inserirli nelle serie ancora da fare.</li><li><strong>Hai fatto 10, 9, 8</strong>: resta a 60 kg e punta a 3 serie da 10.</li></ul>' +
+      '<p>L’aumento è di 2,5 kg, oppure di 1 kg se usi meno di 20 kg. È un calcolo sui numeri che hai scritto: tecnica, stanchezza e dolori li valuti tu.</p>' +
+      '<p>Il suggerimento non compare la prima volta, nel cardio, negli esercizi a tempo e con drop set o rest-pause.</p>' +
+      '<h2>Record</h2><p>Un record è un peso più alto, oppure lo stesso peso con più ripetizioni. Lo vedi sotto il nome dell’esercizio.</p>' +
+      '<h2>“Fermo da 3 sessioni”</h2><p>Compare quando le ultime 3 sessioni non hanno superato quella precedente. Tocca <strong>Variante</strong> per scegliere un altro esercizio, con quelli dello stesso muscolo in cima, oppure valuta una settimana di scarico.</p>' +
+      '<h2>Settimana di scarico</h2><p>In <strong>Storico</strong>, scheda <strong>Andamento</strong>, tocca <strong>Inizia lo scarico</strong>. Per 7 giorni ogni allenamento ha circa un terzo di serie in meno e propone carichi ridotti di circa il 20%: tocca <strong>Usa</strong> per inserirli.</p>' +
+      '<p>La scheda non cambia e alla fine tutto torna normale da solo. Dopo lo scarico i suggerimenti ripartono dai tuoi carichi abituali.</p>' },
+
+    { id: 'storico', title: 'Storico, progressi e PDF', sub: 'Tutto quello che hai fatto, e cosa ti dice', go: ['#/storico', 'Vai allo Storico'], html: () =>
+      '<p>Lo Storico è diviso in tre schede.</p>' +
+      '<h2>Sessioni</h2><p>Gli allenamenti in ordine di data, con durata e volume. Il volume è la somma di peso × ripetizioni di tutte le serie.</p>' +
+      '<ul><li>Tocca <strong>Dettagli</strong> per vedere ogni serie.</li><li><strong>Modifica i valori</strong> corregge un numero sbagliato.</li><li><strong>Elimina allenamento</strong> lo toglie dallo storico e dai record.</li><li><strong>Aggiungi allenamento dimenticato</strong> registra una sessione fatta senza app: scegli la data e il giorno della scheda, poi scrivi le serie.</li></ul>' +
+      '<h2>Per esercizio</h2><p>Scegli un esercizio per vederne il record, l’ultimo carico, il grafico nel tempo e tutte le sessioni.</p>' +
+      '<p>Il <strong>massimale stimato</strong> è il peso che potresti sollevare una sola volta, calcolato dalle serie fino a 12 ripetizioni. È una stima, non un carico da provare senza preparazione.</p>' +
+      '<h2>Andamento</h2><ul><li><strong>Obiettivo settimanale</strong>: i giorni fatti e le settimane di fila riuscite.</li><li><strong>Calendario</strong>: i giorni in cui ti sei allenato. Le frecce cambiano mese.</li><li><strong>Serie per muscolo</strong>: quante ne hai fatte questa settimana e, tra parentesi, la media delle 4 precedenti. Ti fa vedere se trascuri un gruppo.</li><li><strong>Esercizi fermi</strong>: quelli delle tue schede che non migliorano da 3 sessioni.</li><li><strong>Settimana di scarico</strong>: la attivi e la chiudi da qui.</li></ul>' +
+      '<h2>Riepilogo del mese in PDF</h2><ol><li>In <strong>Andamento</strong> scegli il mese con le frecce del calendario.</li><li>Tocca <strong>Riepilogo del mese</strong>: vedi allenamenti, volume, tempo, record, serie per muscolo e muscoli trascurati.</li><li>Tocca <strong>Salva PDF</strong> per salvarlo o condividerlo, per esempio con chi ti segue in palestra.</li></ol>' +
+      note('Il PDF serve per leggere e condividere. Non è un backup: da un PDF non puoi recuperare i dati.') },
+
+    { id: 'esercizi', title: 'L’elenco degli esercizi', sub: 'Cercare, aggiungere, eliminare', go: ['#/esercizi', 'Vai agli Esercizi'], html: () =>
+      '<p>In <strong>Esercizi</strong> trovi tutto l’elenco diviso per gruppo muscolare, con il tuo record e l’ultima volta che hai fatto ciascuno.</p>' +
+      '<h2>Aggiungere un esercizio</h2><p>Tocca <strong>Nuovo</strong>, scrivi il nome e scegli il gruppo. Scegli bene il gruppo: serve per le alternative “Stesso muscolo” e per il conteggio delle serie. Se manca, puoi crearne uno.</p>' +
+      '<p>I tuoi esercizi hanno l’etichetta <strong>tuo</strong>.</p>' +
+      '<h2>Misurarlo in secondi</h2><p>Il cronometro ' + icon(ICONS.timer) + ' accanto al nome passa da ripetizioni a secondi e viceversa.</p>' +
+      '<h2>Eliminare</h2><p>Il cestino compare solo sugli esercizi creati da te. Le schede e lo storico che li usano restano intatti.</p>' },
+
+    { id: 'corpo', title: 'Peso e misure', sub: 'Seguire i cambiamenti nel tempo', go: ['#/profilo', 'Vai al Profilo'], html: () =>
+      '<h2>Peso corporeo</h2><p>In <strong>Profilo</strong> tocca <strong>Registra peso</strong>. Dalla seconda misurazione vedi il grafico e la differenza dall’inizio.</p>' +
+      '<p>Misurati sempre nelle stesse condizioni, al mattino e a digiuno: i confronti sono più affidabili.</p>' +
+      '<h2>Promemoria peso</h2><p>È spento all’inizio. Se lo attivi, ogni 15 giorni compare un avviso nella schermata Allenamento.</p>' +
+      '<h2>Misure corporee</h2><p><strong>Registra misure</strong> raccoglie vita, petto, fianchi, braccio e coscia in centimetri. Compila solo quelle che ti interessano.</p>' },
+
+    { id: 'dati', title: 'I tuoi dati e il backup', sub: 'Dove sono, come salvarli e spostarli', go: ['#/profilo', 'Vai al backup'], html: () =>
+      '<h2>L’app è online, i dati no</h2><p>Da internet arriva solo il programma. Schede, allenamenti, peso e misure restano nella memoria di questo dispositivo: non c’è un account, nessuno li riceve e chi apre lo stesso indirizzo vede un’app vuota.</p>' +
+      '<p>C’è però un rovescio: nessuno può restituirteli se vanno persi. Succede se:</p>' +
+      '<ul><li>elimini l’icona di Palestra dalla schermata Home;</li><li>cancelli i dati dei siti web nelle impostazioni del browser;</li><li>perdi, rompi o cambi il dispositivo;</li><li>usi l’app nel browser senza installarla: Safari può cancellare i dati dei siti che non apri da un po’.</li></ul>' +
+      note('L’unica protezione è il backup. Fallo ogni settimana e tienilo fuori dal dispositivo.') +
+      '<h2>Fare il backup</h2><ol><li>In <strong>Profilo</strong> tocca <strong>Fai il backup</strong>.</li><li>Su iPhone e iPad scegli <strong>Salva su File</strong> e una cartella di iCloud Drive. Su Android scegli per esempio Google Drive.</li><li>Controlla che ci sia un file che inizia con <strong>palestra-backup</strong>.</li></ol>' +
+      '<p>Il file contiene tutto: profilo, schede, esercizi, storico, peso, misure e l’allenamento in corso. Non è cifrato, quindi tienilo in uno spazio solo tuo.</p>' +
+      '<p>Se il file non si salva, <strong>Esporta come testo o file</strong> ti permette di copiare tutto in una nota.</p>' +
+      '<h2>Il promemoria settimanale</h2><p>Dopo 7 giorni dall’ultimo backup, nella schermata Allenamento compare <strong>È ora del backup</strong>. Tocca <strong>Fai il backup</strong>, oppure <strong>Domani</strong> per rimandare di un giorno. L’app te lo ricorda, ma non lo fa al posto tuo.</p>' +
+      '<h2>Recuperare i dati o cambiare telefono</h2><ol><li>Installa Palestra sul nuovo dispositivo e aprila dall’icona.</li><li>In <strong>Profilo</strong> tocca <strong>Importa backup</strong> e scegli il file. Se avevi copiato il testo usa <strong>Incolla backup</strong>.</li><li>Controlla il riepilogo e conferma.</li></ol>' +
+      '<h2>Unisci o Sostituisci tutto?</h2><ul><li><strong>Unisci</strong> aggiunge quello che manca e tiene quello che c’è già. Se lo stesso elemento è diverso, vince la modifica più recente. Quello che hai eliminato su un dispositivo sparisce anche dall’altro. È la scelta giusta se usi due dispositivi, per esempio iPhone e iPad.</li><li><strong>Sostituisci tutto</strong> cancella l’archivio di questo dispositivo e mette quello del file. Va bene su un’app appena installata.</li></ul>' +
+      '<p>I dispositivi non si sincronizzano da soli. Per averli uguali: backup dal primo, Unisci sul secondo, poi un nuovo backup dal secondo e Unisci sul primo.</p>' +
+      '<p>Se importi il file sbagliato, <strong>Recupera archivio precedente</strong> riporta i dati di prima dell’ultima importazione.</p>' },
+
+    { id: 'aggiornamenti', title: 'Aggiornamenti e problemi comuni', sub: 'Nuove versioni e risposte rapide', go: ['#/', 'Vai ad Allenamento'], html: () =>
+      '<h2>Come arrivano gli aggiornamenti</h2><p>Quando apri l’app con la rete, Palestra controlla se c’è una versione nuova. Se la trova, nella schermata Allenamento compaiono le novità e il pulsante <strong>Aggiorna ora</strong>. Schede e storico restano al loro posto.</p>' +
+      '<p>Se hai un allenamento in corso, prima terminalo. Per controllare a mano tocca il numero di versione in cima alla pagina, poi <strong>Cerca aggiornamenti</strong>.</p>' +
+      '<h2>L’app è vuota, dove sono i miei dati?</h2><p>Probabilmente l’hai aperta dal browser invece che dall’icona, o il contrario: sono due archivi separati. Prova l’altro. Se non ci sono nemmeno lì, importa l’ultimo backup.</p>' +
+      '<h2>Il recupero non parte</h2><p>Controlla che l’esercizio abbia i secondi di recupero e che in Profilo sia attivo <strong>Avvia il recupero quando spunto una serie</strong>. In una superserie parte solo dopo il secondo esercizio.</p>' +
+      '<h2>Il timer non suona</h2><p>Controlla il volume e che l’audio sia attivo nel timer esteso. Tieni l’app aperta sullo schermo.</p>' +
+      '<h2>Non vedo il carico suggerito</h2><p>Serve almeno una sessione con il peso segnato, e nella scheda le ripetizioni devono essere un numero o un intervallo, come 8-10. Trovi gli altri casi in ' + to('carichi', 'Carichi suggeriti e scarico') + '.</p>' +
+      '<h2>Ho sbagliato a scrivere una serie</h2><p>Durante l’allenamento correggi il numero. Dopo, vai in <strong>Storico</strong>, <strong>Dettagli</strong>, <strong>Modifica i valori</strong>.</p>' +
+      '<h2>Voglio ricominciare da zero</h2><p>Fai un backup, poi tocca l’ingranaggio ' + icon(ICONS.gear) + ' nella schermata Allenamento e scegli <strong>Ripristina dati iniziali</strong>.</p>' }
+  ];
+
+  function rowsHTML(list) {
+    return '<nav class="card guide-list" aria-label="Capitoli della guida">' + list.map((c) =>
+      '<a href="#/guida/' + c.id + '" data-testid="guide-' + c.id + '"><span><strong>' + c.title + '</strong><small>' + c.sub + '</small></span>' + ICONS.chev + '</a>').join('') + '</nav>';
+  }
+  function headHTML(back, label, title, sub) {
+    return '<header class="page-head guide-head"><a class="btn-icon" href="' + back + '" aria-label="' + label + '">' + ICONS.back + '</a><div><h1>' + title + '</h1><p class="sub">' + sub + '</p></div></header>';
+  }
+  function render(el, id) {
+    const index = chapters.findIndex((c) => c.id === id);
+    if (index < 0) {
+      el.innerHTML = headHTML('#/profilo', 'Torna al Profilo', 'Guida all’uso', 'Si legge anche senza rete, in palestra compresa.') +
+        rowsHTML(chapters);
+    } else {
+      const c = chapters[index], next = chapters[index + 1];
+      el.innerHTML = headHTML('#/guida', 'Torna all’indice della guida', c.title, c.sub) +
+        '<article class="guide-text" data-testid="guide-text">' + c.html() + '</article>' +
+        '<div class="guide-end"><a class="btn btn-outline btn-block" href="' + c.go[0] + '">' + c.go[1] + '</a>' +
+        (next ? '<a class="btn btn-primary btn-block" href="#/guida/' + next.id + '" data-testid="guide-next">Avanti: ' + next.title + '</a>' :
+          '<a class="btn btn-primary btn-block" href="#/guida">Torna all’indice</a>') + '</div>';
+    }
+    // I capitoli sono lunghi: lo scorrimento animato verso l'alto distrarrebbe.
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function cardHTML() {
+    return '<a class="card guide-card" href="#/guida" data-testid="card-guide"><span>' + ICONS.list + '</span><span><strong>Guida all’uso</strong><small>Dal primo utilizzo a storico, carichi suggeriti e backup</small></span>' + ICONS.chev + '</a>';
+  }
+  window.PalestraGuide = { render, cardHTML };
 })();
 
 </script>
@@ -2445,6 +2620,7 @@ function renderProfile() {
   html += '<header class="page-head"><div><p class="eyebrow">Profilo</p><h1 class="welcome-title" style="text-align:left">' + (p.name ? esc(p.name) : 'I tuoi dati') + '</h1><p class="sub">Qui si parla di te, non solo di numeri.</p></div></header>';
   html += PalestraPep.cardHTML('profilo');
   html += '<div class="stack" style="gap:var(--space-4)">';
+  html += PalestraGuide.cardHTML();
 
   // profilo personale
   html += '<section class="card" data-testid="card-profile"><h2 class="card-title">Dati personali</h2>';
@@ -2606,6 +2782,7 @@ function nav(hash) { location.hash = hash; }
 function currentRoute() {
   const h = location.hash;
   if (h.startsWith('#/scheda/')) return { name: 'scheda-detail' };
+  if (h.startsWith('#/guida')) return { name: 'guida' };
   return { name: routes[h] ? h : '' };
 }
 function render(options = {}) {
@@ -2614,6 +2791,7 @@ function render(options = {}) {
   if (previousY === null) window.scrollTo(0, 0);
   renderTabbar(h);
   if (h.startsWith('#/scheda/')) { renderSchedaDetail(h.split('/')[2]); if (previousY !== null) window.scrollTo(0, previousY); return; }
+  if (h.startsWith('#/guida')) { PalestraGuide.render($app, h.split('/')[2]); return; }
   (routes[h] || renderHome)($app);
 }
 function renderTabbar(current) {
@@ -2625,7 +2803,7 @@ function renderTabbar(current) {
     { hash: '#/profilo', label: 'Profilo', icon: ICONS.user }
   ];
   $tabbar.innerHTML = tabs.map((t) => {
-    const active = t.hash === (current || '#/') || (t.hash === '#/schede' && current.startsWith('#/scheda'));
+    const active = t.hash === (current || '#/') || (t.hash === '#/schede' && current.startsWith('#/scheda')) || (t.hash === '#/profilo' && current.startsWith('#/guida'));
     return '<a href="' + t.hash + '" data-testid="tab-' + t.label.toLowerCase() + '" ' + (active ? 'aria-current="page"' : '') + '>' + t.icon + '<span>' + t.label + '</span></a>';
   }).join('');
 }
@@ -3182,7 +3360,8 @@ function renderHome(el) {
   if (!db.schede.length) {
     html += '<div class="empty-state">' + ICONS.calendar +
       '<h3>La prima serie? Creare la tua scheda.</h3><p>Prepariamo il piano: giorni, esercizi, serie e ripetizioni. Il borsone puoi chiuderlo dopo.</p>' +
-      '<button class="btn btn-primary" onclick="nav(\'#/schede\')" data-testid="button-create-first-scheda">Crea una scheda</button> <a class="btn btn-ghost" href="#/profilo" data-testid="link-restore">Ho già un backup</a></div>';
+      '<button class="btn btn-primary" onclick="nav(\'#/schede\')" data-testid="button-create-first-scheda">Crea una scheda</button> <a class="btn btn-ghost" href="#/profilo" data-testid="link-restore">Ho già un backup</a>' +
+      '<a class="btn btn-ghost" style="margin-top:8px" href="#/guida/primo-utilizzo" data-testid="link-guide">Prima volta? Leggi la guida</a></div>';
   } else {
     html += '<h2 class="section-title" style="margin-top:var(--space-4)">Scegli il piano. Al resto pensi una serie alla volta.</h2>';
     for (const s of db.schede) {
