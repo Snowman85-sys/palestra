@@ -1,8 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.20';
+const VERSION = '1.21';
 const NOTES = [
-  '“usa questi carichi” non salva più serie mai fatte: nello storico finiscono solo quelle che spunti o scrivi tu.',
-  'Prima di terminare, l’app ti dice quante serie copiate non hai spuntato.'
+  'Nel Profilo scegli il timer che parte quando spunti una serie: classico, barra in basso o esteso.',
+  'Se non cambi nulla, resta la barra in basso.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;

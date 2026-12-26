@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.20">
+<meta name="palestra-edition" content="online-1.21">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -858,7 +858,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       activeSession: active, profile: { name: p.name ?? '', age: p.age ?? null, sex: p.sex ?? '' },
       weights: weights.slice().sort((a, b) => a.date.localeCompare(b.date)), weightReminder: !!input.weightReminder,
       measures: (input.measures ?? []).slice().sort((a, b) => a.date.localeCompare(b.date)),
-      weeklyGoal: input.weeklyGoal ?? 3, autoRest: input.autoRest !== false,
+      weeklyGoal: input.weeklyGoal ?? 3, autoRest: input.autoRest !== false, restMode: ['classic', 'full'].includes(input.restMode) ? input.restMode : 'mini',
       removed: input.removed ?? [], deloadUntil: input.deloadUntil ?? null
     }));
   }
@@ -1332,9 +1332,11 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       note('Le modifiche valgono solo per oggi. Per renderle definitive spunta <strong>Applica anche alla scheda</strong> prima di sostituire, spostare, togliere o salvare. Quando aggiungi un esercizio la voce è <strong>Aggiungi anche alla scheda</strong>.') },
 
     { id: 'timer', title: 'Timer ed esercizi a tempo', sub: 'Recupero, suoni e plank', go: ['#/profilo', 'Vai al Profilo'], html: () =>
-      '<h2>Il recupero parte da solo</h2><p>Quando spunti una serie parte il conto alla rovescia, in una barra in basso. Servono due cose: l’esercizio deve avere un recupero e in <strong>Profilo</strong> deve essere attivo <strong>Avvia il recupero quando spunto una serie</strong>.</p>' +
-      '<h2>Avviarlo a mano</h2><ul><li>Il pulsante con i secondi, per esempio ' + icon(ICONS.timer) + ' <strong>90s</strong>, avvia un timer semplice. Toccalo di nuovo per fermarlo.</li><li><strong>ext</strong> apre il timer a schermo intero: puoi aggiungere o togliere 10 secondi e ridurlo alla barra con <strong>Riduci</strong>.</li></ul>' +
-      '<h2>I suoni</h2><p>Il timer esteso e la barra suonano negli ultimi 5 secondi e alla fine. Dal timer esteso puoi spegnere l’audio.</p>' +
+      '<h2>Il recupero parte da solo</h2><p>Quando spunti una serie parte il conto alla rovescia. Servono due cose: l’esercizio deve avere un recupero e in <strong>Profilo</strong> deve essere attivo <strong>Avvia il recupero quando spunto una serie</strong>.</p>' +
+      '<h2>Scegliere il timer predefinito</h2><p>In <strong>Profilo</strong>, riquadro “Durante l’allenamento”, scegli quale timer parte con la spunta:</p>' +
+      '<ul><li><strong>Classico</strong>: il conto scorre nel pulsante dell’esercizio e suona solo alla fine.</li><li><strong>Barra in basso</strong>: resta visibile mentre scorri la pagina. È la scelta iniziale.</li><li><strong>Esteso</strong>: si apre a schermo intero, con i secondi grandi. Alla fine si chiude da solo.</li></ul>' +
+      '<h2>Avviarlo a mano</h2><ul><li>Il pulsante con i secondi, per esempio ' + icon(ICONS.timer) + ' <strong>90s</strong>, avvia il timer classico. Toccalo di nuovo per fermarlo.</li><li><strong>ext</strong> apre il timer esteso: puoi aggiungere o togliere 10 secondi e ridurlo alla barra con <strong>Riduci</strong>.</li></ul>' +
+      '<h2>I suoni</h2><p>Il timer esteso e la barra suonano negli ultimi 5 secondi e alla fine. Dal timer esteso puoi spegnere l’audio di entrambi. Il classico fa un solo segnale, più leggero, alla fine.</p>' +
       '<p>Dove il dispositivo lo permette trovi anche <strong>Suona anche in silenzioso</strong>. Se la musica si ferma quando parte il timer, prova a disattivarlo.</p>' +
       note('Con lo schermo bloccato il timer non può suonare. Con il timer esteso o la barra aperti l’app cerca di tenere lo schermo acceso.') +
       '<h2>Esercizi a tempo</h2><p>Il plank si misura già in secondi. Per farlo con un altro esercizio, tocca il cronometro ' + icon(ICONS.timer) + ' accanto al suo nome nella sezione <strong>Esercizi</strong>.</p>' +
@@ -1841,6 +1843,11 @@ const PalestraIntensity = (() => {
     cleanup, remapGroups, snapshot, orderedEntries, historyHTML, validateArchive, stopTimers };
 })();
 
+const REST_MODES = {
+  classic: ['Classico', 'Il conto alla rovescia scorre nel pulsante dell’esercizio. Suona solo alla fine.'],
+  mini: ['Barra in basso', 'Resta visibile mentre scorri la pagina. Suona negli ultimi 5 secondi e alla fine.'],
+  full: ['Esteso', 'Si apre a schermo intero. Suona negli ultimi 5 secondi e alla fine.']
+};
 function defaultDB() {
   return {
     exercises: JSON.parse(JSON.stringify(BUILTIN_EXERCISES)),
@@ -1853,6 +1860,7 @@ function defaultDB() {
     measures: [],
     weeklyGoal: 3,
     autoRest: true,
+    restMode: 'mini', // timer avviato dalla spunta: classic, mini o full
     removed: [],      // elementi eliminati: servono a Unisci per non farli ricomparire
     deloadUntil: null // fine della settimana di scarico
   };
@@ -1868,6 +1876,7 @@ function normalizeDB(parsed) {
   merged.measures = Array.isArray(parsed.measures) ? parsed.measures : [];
   merged.weeklyGoal = Number.isInteger(parsed.weeklyGoal) && parsed.weeklyGoal >= 1 && parsed.weeklyGoal <= 7 ? parsed.weeklyGoal : 3;
   merged.autoRest = parsed.autoRest !== false;
+  merged.restMode = Object.hasOwn(REST_MODES, parsed.restMode) ? parsed.restMode : 'mini';
   merged.removed = Array.isArray(parsed.removed) ? parsed.removed : [];
   merged.deloadUntil = Number.isFinite(parsed.deloadUntil) ? parsed.deloadUntil : null;
   return PalestraWorkout.linkLegacy(merged);
@@ -2659,7 +2668,10 @@ function renderProfile() {
 
   html += measuresHTML();
   html += '<section class="card"><h2 class="card-title">Durante l’allenamento</h2><label class="check-row" style="margin-top:var(--space-3)"><input type="checkbox" data-auto-rest data-testid="checkbox-auto-rest"' + (db.autoRest ? ' checked' : '') + '>' +
-    '<span style="flex:1"><span style="font-weight:600">Avvia il recupero quando spunto una serie</span></span></label></section>';
+    '<span style="flex:1"><span style="font-weight:600">Avvia il recupero quando spunto una serie</span></span></label>' +
+    '<label class="field" style="margin-top:var(--space-4)"><span>Timer predefinito</span><select class="select" data-rest-mode data-testid="select-rest-mode"' + (db.autoRest ? '' : ' disabled') + '>' +
+    Object.entries(REST_MODES).map(([value, [name]]) => '<option value="' + value + '"' + (value === db.restMode ? ' selected' : '') + '>' + name + '</option>').join('') + '</select></label>' +
+    '<p class="backup-caption" data-rest-mode-help>' + REST_MODES[db.restMode][1] + '</p></section>';
 
   // promemoria
   html += '<section class="card" data-testid="card-reminder"><h2 class="card-title">Promemoria peso</h2>' +
@@ -2673,7 +2685,11 @@ function renderProfile() {
   PalestraBackup.bind($app);
   $app.querySelector('[data-testid="button-edit-profile"]')?.addEventListener('click', openProfileSheet);
   $app.querySelector('[data-testid="button-add-weight"]')?.addEventListener('click', openWeightSheet);
-  $app.querySelector('[data-auto-rest]').addEventListener('change', (event) => { db.autoRest = event.target.checked; saveDB(); });
+  $app.querySelector('[data-auto-rest]').addEventListener('change', (event) => { db.autoRest = event.target.checked; saveDB(); $app.querySelector('[data-rest-mode]').disabled = !db.autoRest; });
+  $app.querySelector('[data-rest-mode]').addEventListener('change', (event) => {
+    db.restMode = event.target.value; saveDB();
+    $app.querySelector('[data-rest-mode-help]').textContent = REST_MODES[db.restMode][1];
+  });
   bindMeasures();
   const rem = $app.querySelector('[data-toggle-reminder]');
   if (rem) rem.addEventListener('change', () => {
@@ -3838,10 +3854,11 @@ function toggleSetDone(button) {
   const left = day?.items.some((item) => (as.entries[item.exId] || []).some((x) => !x.done));
   const rest = $app.querySelector('[data-rest-expand="' + exId + '"]');
   if (!db.autoRest || !left || !rest) return;
-  // Ogni serie riparte dal recupero pieno, nella barra compatta con suoni.
+  // Ogni serie riparte dal recupero pieno, con il timer scelto nel Profilo.
   if (restTimers[exId]) cancelRest(exId);
+  if (db.restMode === 'classic') { startRest(exId, recuperoFor(exId)); return; }
   openRestView(exId, rest);
-  setRestMode('mini');
+  if (db.restMode === 'mini') setRestMode('mini');
 }
 
 function setRowHTML(exId, i, st, hasNext) {
