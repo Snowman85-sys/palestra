@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.21">
+<meta name="palestra-edition" content="online-1.22">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -703,6 +703,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 .set-row.set-copy-layout { grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px; }
 .set-row.set-single { grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px; }
 .set-done { width:44px; min-height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.28); color:#d6d9de; font-weight:700; font-variant-numeric:tabular-nums; display:grid; place-items:center; }
+.set-done.is-linked[aria-pressed="false"] { border-style:dashed; border-color:rgba(255,255,255,.18); color:#9aa0a8; font-weight:500; }
 .set-done svg { width:20px; height:20px; }
 .set-done[aria-pressed="true"] { color:#0f1a12; background:#4ade80; border-color:#4ade80; }
 .suggestion { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:8px 12px; border-radius:12px; background:rgba(255,180,93,.10); font-size:13px; line-height:1.45; }
@@ -1307,7 +1308,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       '<ul><li><strong>Rip</strong>: scrivi un numero (10) o un intervallo (8-10). Con altri testi, come “max”, l’app non può suggerirti i carichi.</li><li><strong>Recupero (s)</strong>: i secondi di pausa tra le serie. Se lo lasci vuoto, durante l’allenamento non avrai il timer.</li></ul>' +
       '<h2>Riordinare e modificare</h2><ul><li>Trascina un esercizio dal nome, oppure toccalo e usa <strong>Sposta su</strong> e <strong>Sposta giù</strong>.</li><li>La X toglie l’esercizio dal giorno. Lo storico non cambia.</li><li>La freccia ' + icon(ICONS.up) + ' accanto al nome del giorno lo sposta prima degli altri.</li><li><strong>Copia scheda</strong> ne crea una uguale da modificare: utile quando cambi programma ma non tutto.</li></ul>' +
       '<h2>Tecniche di intensità</h2><p>Sotto ogni esercizio tocca <strong>+ Tecnica di intensità</strong>.</p>' +
-      '<ul><li><strong>Superserie</strong>: abbina due esercizi da alternare senza pausa. Il recupero si imposta sul secondo.</li><li><strong>Drop set</strong>: indichi quante riduzioni fare e di che percentuale.</li><li><strong>Rest-pause</strong>: aggiunge un pulsante per la micro-pausa dentro la serie.</li><li><strong>Personalizzata</strong>: un nome e una nota scelti da te.</li></ul>' },
+      '<ul><li><strong>Superserie</strong>: abbina due esercizi da alternare senza pausa. Il recupero si imposta sul secondo. In allenamento anche la spunta si mette solo sul secondo e vale per entrambi.</li><li><strong>Drop set</strong>: indichi quante riduzioni fare e di che percentuale.</li><li><strong>Rest-pause</strong>: aggiunge un pulsante per la micro-pausa dentro la serie.</li><li><strong>Personalizzata</strong>: un nome e una nota scelti da te.</li></ul>' },
 
     { id: 'allenamento', title: 'Allenarsi con la scheda', sub: 'Dall’inizio al salvataggio', go: ['#/', 'Vai ad Allenamento'], html: () =>
       '<h2>Iniziare</h2><p>Nella schermata <strong>Allenamento</strong> hai due strade:</p>' +
@@ -1315,6 +1316,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       '<p>Il numero tra parentesi accanto a ogni giorno dice quante volte l’hai completato.</p>' +
       '<h2>Registrare le serie</h2><p>Le righe sono già pronte, una per ogni serie prevista.</p>' +
       '<ol><li>Scrivi peso e ripetizioni che hai fatto davvero.</li><li>Tocca il numero della serie, nella colonna <strong>Fatta</strong>. Parte il recupero e, se hai battuto un record, l’app te lo dice.</li></ol>' +
+      '<p>In una <strong>superserie</strong> scrivi i numeri di entrambi gli esercizi e spunta la serie una volta sola, sul secondo: si segna anche sul primo. Se il primo ha più serie del secondo, quelle in più si spuntano da sole.</p>' +
       '<ul><li>Il simbolo ' + icon(copySetIcon) + ' copia il valore nella serie sotto.</li><li><strong>Serie extra</strong> aggiunge una riga con i valori dell’ultima.</li><li><strong>usa questi carichi</strong> riempie le righe con pesi e ripetizioni della volta scorsa.</li><li>Negli esercizi cardio registri minuti e distanza.</li></ul>' +
       note('Nello storico finiscono le serie che spunti e quelle in cui scrivi i numeri. Le righe riempite dall’app, per esempio con “usa questi carichi” o “Serie extra”, contano solo dopo la spunta o una correzione.') +
       '<h2>Le note</h2><p>Tocca ' + icon(ICONS.note) + ' per scrivere un appunto sull’esercizio, come l’altezza del sedile o la presa. Lo ritrovi in tutte le schede che lo contengono.</p>' +
@@ -1333,6 +1335,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 
     { id: 'timer', title: 'Timer ed esercizi a tempo', sub: 'Recupero, suoni e plank', go: ['#/profilo', 'Vai al Profilo'], html: () =>
       '<h2>Il recupero parte da solo</h2><p>Quando spunti una serie parte il conto alla rovescia. Servono due cose: l’esercizio deve avere un recupero e in <strong>Profilo</strong> deve essere attivo <strong>Avvia il recupero quando spunto una serie</strong>.</p>' +
+      '<p>Dopo l’ultima serie di un esercizio il timer non parte. Se vuoi una pausa prima del prossimo, avvialo a mano.</p>' +
       '<h2>Scegliere il timer predefinito</h2><p>In <strong>Profilo</strong>, riquadro “Durante l’allenamento”, scegli quale timer parte con la spunta:</p>' +
       '<ul><li><strong>Classico</strong>: il conto scorre nel pulsante dell’esercizio e suona solo alla fine.</li><li><strong>Barra in basso</strong>: resta visibile mentre scorri la pagina. È la scelta iniziale.</li><li><strong>Esteso</strong>: si apre a schermo intero, con i secondi grandi. Alla fine si chiude da solo.</li></ul>' +
       '<h2>Avviarlo a mano</h2><ul><li>Il pulsante con i secondi, per esempio ' + icon(ICONS.timer) + ' <strong>90s</strong>, avvia il timer classico. Toccalo di nuovo per fermarlo.</li><li><strong>ext</strong> apre il timer esteso: puoi aggiungere o togliere 10 secondi e ridurlo alla barra con <strong>Riduci</strong>.</li></ul>' +
@@ -1394,7 +1397,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
       '<h2>Come arrivano gli aggiornamenti</h2><p>Quando apri l’app con la rete, Palestra controlla se c’è una versione nuova. Se la trova, nella schermata Allenamento compaiono le novità e il pulsante <strong>Aggiorna ora</strong>. Schede e storico restano al loro posto.</p>' +
       '<p>Se hai un allenamento in corso, prima terminalo. Per controllare a mano tocca il numero di versione in cima alla pagina, poi <strong>Cerca aggiornamenti</strong>.</p>' +
       '<h2>L’app è vuota, dove sono i miei dati?</h2><p>Probabilmente l’hai aperta dal browser invece che dall’icona, o il contrario: sono due archivi separati. Prova l’altro. Se non ci sono nemmeno lì, importa l’ultimo backup.</p>' +
-      '<h2>Il recupero non parte</h2><p>Controlla che l’esercizio abbia i secondi di recupero e che in Profilo sia attivo <strong>Avvia il recupero quando spunto una serie</strong>. In una superserie parte solo dopo il secondo esercizio.</p>' +
+      '<h2>Il recupero non parte</h2><p>Controlla che l’esercizio abbia i secondi di recupero e che in Profilo sia attivo <strong>Avvia il recupero quando spunto una serie</strong>. In una superserie parte solo dopo il secondo esercizio. Dopo l’ultima serie di un esercizio non parte.</p>' +
       '<h2>Il timer non suona</h2><p>Controlla il volume e che l’audio sia attivo nel timer esteso. Tieni l’app aperta sullo schermo.</p>' +
       '<h2>Non vedo il carico suggerito</h2><p>Serve almeno una sessione con il peso segnato, e nella scheda le ripetizioni devono essere un numero o un intervallo, come 8-10. Trovi gli altri casi in ' + to('carichi', 'Carichi suggeriti e scarico') + '.</p>' +
       '<h2>Ho sbagliato a scrivere una serie</h2><p>Durante l’allenamento correggi il numero. Dopo, vai in <strong>Storico</strong>, <strong>Dettagli</strong>, <strong>Modifica i valori</strong>.</p>' +
@@ -1597,6 +1600,12 @@ const PalestraIntensity = (() => {
     const groups = [...new Set(day.items.map(groupOf).filter(Boolean))];
     return letters(groups.indexOf(id)) + (groupItems(day, item).findIndex((entry) => entry.id === item.id) + 1);
   }
+  // I due esercizi della superserie, nell'ordine in cui si fanno; null se l'esercizio è da solo.
+  function pairOf(day, exId) {
+    const item = day?.items.find((entry) => entry.exId === exId);
+    const members = item ? groupItems(day, item) : [];
+    return members.length === 2 ? { first: members[0].exId, last: members[1].exId, lastLabel: label(day, members[1]) } : null;
+  }
   function noRest(day, item) {
     return groupOf(item) && groupItems(day, item)[0]?.id === item.id;
   }
@@ -1621,6 +1630,7 @@ const PalestraIntensity = (() => {
     return '<div class="intensity-info" data-testid="intensity-info-' + item.id + '">' +
       '<p>' + esc(description(day, item)) + '</p>' +
       (t.notes ? '<p class="intensity-notes">' + esc(t.notes) + '</p>' : '') +
+      (session && t.type === 'superset' ? '<p>La serie si spunta una volta sola, su ' + esc(label(day, groupItems(day, item).at(-1) || item)) + '.</p>' : '') +
       (session && t.type === 'restpause' ? '<button class="btn btn-ghost btn-sm intensity-pause" data-intensity-pause="' + item.id + '" data-testid="button-rp-' + item.id + '">Rest-pause · ' + t.seconds + 's</button>' : '') +
       '</div>';
   }
@@ -1839,7 +1849,7 @@ const PalestraIntensity = (() => {
       validTechnique(entry.intensity) && (entry.intensityText == null || (typeof entry.intensityText === 'string' && entry.intensityText.length <= 800))));
     if (!valid) throw new Error('Tecniche di intensità non valide o superserie incomplete nel backup. Nessun dato è stato modificato.');
   }
-  return { prefix, planHTML, infoHTML, bindDetail, restHTML, bindSession,
+  return { prefix, pairOf, planHTML, infoHTML, bindDetail, restHTML, bindSession,
     cleanup, remapGroups, snapshot, orderedEntries, historyHTML, validateArchive, stopTimers };
 })();
 
@@ -3466,7 +3476,8 @@ const PalestraHold = (() => {
     render({ preserveScroll: true });
     window.scrollTo(0, y);
     const button = $app.querySelector('[data-setdone="' + exId + ':' + index + '"]');
-    if (button) toggleSetDone(button);
+    // Nel primo esercizio di una superserie la spunta arriva dal secondo.
+    if (button && !setIsLinked(exId, index)) toggleSetDone(button);
   }
   function tick() {
     if (!hold) return;
@@ -3828,6 +3839,23 @@ function sessionRecord(exId, set) {
   const best = bestSetFor(exId);
   return !!best && !isCardio(exId) && beats(set, best);
 }
+/* Superserie: la serie si spunta una volta sola, sul secondo esercizio, e vale per entrambi.
+   Le serie in più del primo, senza una corrispondente nel secondo, si spuntano da sole. */
+function setIsLinked(exId, index, as = db.activeSession) {
+  const pair = PalestraIntensity.pairOf(sessionDay(as), exId);
+  if (pair?.first !== exId) return false;
+  const own = as.entries[exId]?.[index], other = as.entries[pair.last]?.[index];
+  return !!own && !!other && (!other.done || !!own.done);
+}
+function paintSetDone(exId) {
+  $app.querySelectorAll('[data-sets="' + exId + '"] [data-setdone]').forEach((button, i) => {
+    const set = db.activeSession?.entries[exId]?.[i];
+    if (!set) return;
+    button.classList.toggle('is-linked', setIsLinked(exId, i));
+    button.setAttribute('aria-pressed', String(!!set.done));
+    button.innerHTML = set.done ? ICONS.check : String(i + 1);
+  });
+}
 function toggleSetDone(button) {
   const as = db.activeSession;
   const cut = button.dataset.setdone.lastIndexOf(':');
@@ -3835,29 +3863,44 @@ function toggleSetDone(button) {
   if (PalestraWorkout.startTime(as) === null) { toast('Tocca prima Inizia allenamento'); return; }
   const set = as.entries[exId]?.[index];
   if (!set) return;
-  const cardio = isCardio(exId);
-  const need = isTimed(exId) ? 'sec' : 'reps';
-  if (!set.done && (cardio ? !setFilled(set) : set[need] == null)) {
-    toast(cardio ? 'Scrivi prima minuti o distanza' : need === 'sec' ? 'Scrivi prima i secondi' : 'Scrivi prima le ripetizioni');
-    button.closest('[data-setrow]').querySelector(cardio ? 'input' : '[data-field="' + need + '"]').focus();
+  const pair = PalestraIntensity.pairOf(sessionDay(as), exId);
+  if (setIsLinked(exId, index)) { toast('Superserie: questa serie si spunta su ' + pair.lastLabel); return; }
+  const members = pair ? [pair.first, pair.last] : [exId];
+  const done = !set.done;
+  const changing = (pair?.last === exId ? members : [exId])
+    .map((id) => ({ exId: id, set: as.entries[id]?.[index] })).filter((x) => x.set && !!x.set.done !== done);
+  if (done) {
+    for (const x of changing) {
+      const cardio = isCardio(x.exId), need = isTimed(x.exId) ? 'sec' : 'reps';
+      if (cardio ? setFilled(x.set) : x.set[need] != null) continue;
+      toast((cardio ? 'Scrivi prima minuti o distanza' : need === 'sec' ? 'Scrivi prima i secondi' : 'Scrivi prima le ripetizioni') +
+        (x.exId === exId ? '' : ' di ' + (exById(x.exId)?.name || 'Esercizio')));
+      $app.querySelector('[data-setrow="' + x.exId + ':' + index + '"] ' + (cardio ? 'input' : '[data-field="' + need + '"]'))?.focus();
+      return;
+    }
+  }
+  changing.forEach((x) => { if (done) x.set.done = true; else delete x.set.done; });
+  saveDB();
+  members.forEach(paintSetDone);
+  if (!done) return;
+  const records = changing.filter((x) => {
+    const others = as.entries[x.exId].filter((y) => y !== x.set && y.done);
+    return sessionRecord(x.exId, x.set) && others.every((y) => isTimed(x.exId) ? x.set.sec > (y.sec || 0) : beats(x.set, y));
+  }).map((x) => (changing.length > 1 ? (exById(x.exId)?.name || 'Esercizio') + ' ' : '') + (isTimed(x.exId) ? x.set.sec + ' s' : recordText(x.set)));
+  if (records.length) toast((records.length > 1 ? 'Nuovi record: ' : 'Nuovo record: ') + records.join(', ') + '!');
+  // Nelle superserie il recupero è quello del secondo esercizio.
+  const restId = members.at(-1);
+  // Finite tutte le serie non c'è più nulla da recuperare: spegni anche il timer ancora in corsa.
+  if (!members.some((id) => (as.entries[id] || []).some((x) => !x.done))) {
+    if (restTimers[restId]) cancelRest(restId);
     return;
   }
-  set.done = !set.done;
-  if (!set.done) delete set.done;
-  saveDB();
-  button.setAttribute('aria-pressed', String(!!set.done));
-  button.innerHTML = set.done ? ICONS.check : String(index + 1);
-  if (!set.done) return;
-  const others = as.entries[exId].filter((x) => x !== set && x.done);
-  if (sessionRecord(exId, set) && others.every((x) => need === 'sec' ? set.sec > (x.sec || 0) : beats(set, x))) toast('Nuovo record: ' + (need === 'sec' ? set.sec + ' s' : recordText(set)) + '!');
-  const day = sessionDay(as);
-  const left = day?.items.some((item) => (as.entries[item.exId] || []).some((x) => !x.done));
-  const rest = $app.querySelector('[data-rest-expand="' + exId + '"]');
-  if (!db.autoRest || !left || !rest) return;
+  const rest = $app.querySelector('[data-rest-expand="' + restId + '"]');
+  if (!db.autoRest || !rest) return;
   // Ogni serie riparte dal recupero pieno, con il timer scelto nel Profilo.
-  if (restTimers[exId]) cancelRest(exId);
-  if (db.restMode === 'classic') { startRest(exId, recuperoFor(exId)); return; }
-  openRestView(exId, rest);
+  if (restTimers[restId]) cancelRest(restId);
+  if (db.restMode === 'classic') { startRest(restId, recuperoFor(restId)); return; }
+  openRestView(restId, rest);
   if (db.restMode === 'mini') setRestMode('mini');
 }
 
@@ -3867,7 +3910,7 @@ function setRowHTML(exId, i, st, hasNext) {
     (hasNext ? '<button class="btn btn-ghost set-copy" data-copy-set="' + key + '" aria-label="Copia ' + label + ' dalla serie ' + (i + 1) + ' alla serie ' + (i + 2) + '" title="Copia nella serie sotto"' +
     (Number.isFinite(st[key]) ? '' : ' disabled') + '>' + copySetIcon + '</button>' : '<span class="set-copy-spacer" aria-hidden="true"></span>') + '</span>';
   return '<div class="set-row set-copy-layout" data-setrow="' + exId + ':' + i + '">' +
-    '<button type="button" class="set-done" data-setdone="' + exId + ':' + i + '" data-testid="button-done-' + exId + '-' + i + '" aria-pressed="' + !!st.done + '" aria-label="Serie ' + (i + 1) + ' fatta">' + (st.done ? ICONS.check : i + 1) + '</button>' +
+    '<button type="button" class="set-done' + (setIsLinked(exId, i) ? ' is-linked' : '') + '" data-setdone="' + exId + ':' + i + '" data-testid="button-done-' + exId + '-' + i + '" aria-pressed="' + !!st.done + '" aria-label="Serie ' + (i + 1) + ' fatta">' + (st.done ? ICONS.check : i + 1) + '</button>' +
     (isCardio(exId) ? field('min', 'decimal', 'minuti') + field('km', 'decimal', 'distanza in km') :
       field('kg', 'decimal', 'carico in kg') + (isTimed(exId) ? field('sec', 'numeric', 'secondi') : field('reps', 'numeric', 'ripetizioni'))) +
     '<button class="btn-icon" style="min-width:40px;min-height:40px" data-delset="' + exId + ':' + i + '" aria-label="Elimina serie ' + (i + 1) + '">' + ICONS.trash + '</button></div>';
@@ -4005,6 +4048,9 @@ function bindActiveSession(el) {
     const sets = as.entries[exId] || [];
     container.innerHTML = sets.length ? setCopyHeader(exId) + sets.map((st, i) => setRowHTML(exId, i, st, i < sets.length - 1)).join('') : '<p class="hint-last" style="margin-top:10px">Nessuna serie registrata</p>';
     container.querySelectorAll('[data-delset]').forEach((b) => b.addEventListener('click', () => askDeleteSet(b.dataset.delset)));
+    // Aggiungere o togliere una serie cambia anche gli abbinamenti dell'altro esercizio.
+    const pair = PalestraIntensity.pairOf(sessionDay(as), exId);
+    if (pair) paintSetDone(pair.first);
     const firstInput = container.querySelector('input');
     if (firstInput && sets.length) firstInput.focus();
   }
