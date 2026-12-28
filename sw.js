@@ -1,8 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.21';
+const VERSION = '1.22';
 const NOTES = [
-  'Nel Profilo scegli il timer che parte quando spunti una serie: classico, barra in basso o esteso.',
-  'Se non cambi nulla, resta la barra in basso.'
+  'Dopo l’ultima serie di un esercizio il timer di recupero non parte più.',
+  'Nelle superserie spunti la serie una volta sola, sul secondo esercizio: vale per entrambi.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;
