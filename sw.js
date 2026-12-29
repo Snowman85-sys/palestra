@@ -1,8 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.22';
+const VERSION = '1.23';
 const NOTES = [
-  'Dopo l’ultima serie di un esercizio il timer di recupero non parte più.',
-  'Nelle superserie spunti la serie una volta sola, sul secondo esercizio: vale per entrambi.'
+  'Su alcuni iPhone la barra in basso restava a metà schermo dopo aver usato la tastiera: ora torna al suo posto.',
+  'Mentre scrivi con la tastiera sullo schermo, la barra si nasconde.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;

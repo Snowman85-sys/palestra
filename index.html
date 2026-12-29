@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.22">
+<meta name="palestra-edition" content="online-1.23">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -668,6 +668,11 @@ body.rest-screen-open { overflow:hidden; }
 .rest-mini { position:fixed; z-index:45; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); left:50%; transform:translateX(-50%); width:min(calc(100% - 24px),400px); display:flex; gap:8px; padding:6px; background:#202632; border:1px solid #68523b; border-radius:14px; box-shadow:var(--shadow-lg); }
 .rest-mini .btn:first-child { flex:1; justify-content:space-between; text-align:left; padding-inline:12px; }
 body.rest-mini-open #app { padding-bottom:110px; }
+/* Tastiera su iPhone: la barra si nasconde mentre si scrive; se WebKit lascia
+   gli elementi fissi fuori posto dopo la chiusura, --viewport-shift li riallinea. */
+html.keyboard-open .tabbar { display:none; }
+html.viewport-shifted :is(.tabbar, .rest-mini, .rest-screen, .toast-zone, .note-pop-backdrop, .overlay:not(.overlay-fitted)),
+html.viewport-shifted body::before, html.viewport-shifted body::after { translate:0 var(--viewport-shift); }
 .history-edit-trigger { margin-top:14px; }
 .history-editor-group + .history-editor-group { margin-top:18px; }
 .history-editor-group h3 { margin-bottom:8px; overflow-wrap:anywhere; }
@@ -3122,6 +3127,7 @@ function openExercisePicker(onPick, opts = {}) {
     ov.classList.toggle('quick-compact', height <= 480);
     ov.classList.toggle('quick-minimal', height <= 380);
     if (viewport) {
+      ov.classList.add('overlay-fitted');
       ov.style.top = viewport.offsetTop + 'px';
       ov.style.height = viewport.height + 'px';
       ov.style.bottom = 'auto';
@@ -4978,6 +4984,85 @@ try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) { /* facoltat
   // La prima schermata è già stata disegnata prima di questo script.
   refreshHome();
   start();
+})();
+</script>
+<script>
+/* Barra e altri elementi fissi al loro posto dopo la tastiera.
+   Su iOS 26 WebKit può non riportare a zero visualViewport.offsetTop alla chiusura
+   (bugs.webkit.org 297779 e 300523): tutto ciò che è position:fixed resta spostato in alto. */
+(() => {
+  'use strict';
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  const MIN_KEYBOARD = 120;
+  const SETTLE_MS = 250;
+  let open = false, touching = false, needsNudge = false, timer = null;
+  let width = window.innerWidth, fullHeight = Math.max(window.innerHeight, viewport.height);
+
+  const editing = () => !!document.activeElement?.matches?.('input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"], [type="range"]), textarea');
+  function keyboardShown() {
+    if (window.innerWidth !== width) { width = window.innerWidth; fullHeight = window.innerHeight; }
+    fullHeight = Math.max(fullHeight, window.innerHeight);
+    // Con una tastiera fisica l'altezza non cambia e la barra resta visibile.
+    return editing() && fullHeight - viewport.height * viewport.scale > MIN_KEYBOARD;
+  }
+  function align() {
+    // Senza tastiera né zoom le due aree coincidono: ogni scarto è un residuo.
+    const shift = !open && Math.abs(viewport.scale - 1) < 0.01 ? Math.round(viewport.offsetTop) : 0;
+    root.classList.toggle('viewport-shifted', shift > 1);
+    if (shift > 1) root.style.setProperty('--viewport-shift', shift + 'px');
+    else root.style.removeProperty('--viewport-shift');
+  }
+  function nudge() {
+    // Uno scorrimento di 1 px, subito annullato, fa ricalcolare le posizioni a WebKit.
+    const step = window.scrollY > 0 ? -1 : 1;
+    const before = window.scrollY;
+    window.scrollBy(0, step);
+    const moved = window.scrollY - before;
+    requestAnimationFrame(() => {
+      if (moved) window.scrollBy(0, -moved);
+      requestAnimationFrame(() => { if (!open) { root.classList.remove('keyboard-open'); align(); } });
+    });
+  }
+  function settle() {
+    timer = null;
+    if (open) return;
+    // Non interrompere lo scorrimento col dito: si riprova quando lo solleva.
+    if (needsNudge && !touching) { needsNudge = false; nudge(); return; }
+    root.classList.remove('keyboard-open');
+    align();
+  }
+  function update() {
+    const shown = keyboardShown();
+    if (shown && !open) {
+      open = true;
+      needsNudge = false;
+      root.classList.add('keyboard-open');
+      align();
+    } else if (!shown && open) {
+      open = false;
+      needsNudge = true;
+    }
+    if (open) return;
+    if (viewport.offsetTop < 1) align();
+    clearTimeout(timer);
+    timer = setTimeout(settle, SETTLE_MS);
+  }
+  viewport.addEventListener('resize', update);
+  viewport.addEventListener('scroll', update);
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('pageshow', update);
+  document.addEventListener('visibilitychange', update);
+  document.addEventListener('focusin', update);
+  // Al focusout il campo successivo non è ancora attivo: aspetta il giro dopo.
+  document.addEventListener('focusout', () => setTimeout(update, 0));
+  document.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach((type) => document.addEventListener(type, (event) => {
+    touching = event.touches.length > 0;
+    if (!touching) update();
+  }, { passive: true }));
 })();
 </script>
 <script>
