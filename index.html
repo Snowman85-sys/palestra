@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.23">
+<meta name="palestra-edition" content="online-1.24">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -82,7 +82,7 @@ a, button, input, textarea, select { transition: color var(--transition-interact
 
 /* ---------- Tab bar ---------- */
 .tabbar {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 40;
   max-width: 640px; margin: 0 auto;
   display: flex; background: rgba(20, 21, 23, 0.92);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -206,7 +206,7 @@ input[type="text"] { -webkit-appearance: none; appearance: none; }
 
 /* ---------- Modal / sheet ---------- */
 .overlay {
-  position: fixed; inset: 0; z-index: 60; background: rgba(10, 10, 12, 0.65);
+  position: absolute; inset: 0; z-index: 60; background: rgba(10, 10, 12, 0.65);
   display: flex; align-items: flex-end; justify-content: center;
   animation: fadeIn 180ms ease-out;
 }
@@ -263,7 +263,7 @@ input[type="text"] { -webkit-appearance: none; appearance: none; }
 .ex-line .stats { font-size: var(--text-xs); color: var(--color-text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- Toast ---------- */
-.toast-zone { position: fixed; top: calc(env(safe-area-inset-top) + 72px); left: 0; right: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none; }
+.toast-zone { position: absolute; top: calc(env(safe-area-inset-top) + 72px); left: 0; right: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none; }
 .toast {
   background: var(--color-surface-2); border: 1px solid var(--color-border); color: var(--color-text);
   border-radius: var(--radius-full); padding: var(--space-2) var(--space-5); font-size: var(--text-sm); font-weight: 500;
@@ -364,7 +364,7 @@ body {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
   background:
     radial-gradient(ellipse at 96% 0%, rgba(224, 130, 45, .17), transparent 52%),
     radial-gradient(ellipse at 0% 78%, rgba(78, 132, 151, .09), transparent 48%);
@@ -372,7 +372,7 @@ body::before {
 #app { padding-top: 22px; padding-bottom: 44px; }
 .local-status { padding: calc(14px + env(safe-area-inset-top)) 18px 0; }
 /* App sulla Home: il testo che scorre non finisce sotto l'orologio. */
-body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: #0d1015; z-index: 30; pointer-events: none; }
+body::after { content: ""; position: absolute; inset: 0 0 auto; height: env(safe-area-inset-top); background: #0d1015; z-index: 30; pointer-events: none; }
 .local-status button {
   min-height: 36px; padding: 7px 11px; text-decoration: none; line-height: 1.45;
   border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px;
@@ -467,8 +467,8 @@ body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-ar
 .tabbar {
   bottom: calc(10px + env(safe-area-inset-bottom)); left: 8px; right: 8px;
   max-width: 608px; padding: 6px; border: 1px solid rgba(255, 255, 255, .19); border-radius: 25px;
-  background: linear-gradient(135deg, rgba(50, 55, 64, .88), rgba(24, 29, 37, .92));
-  -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%);
+  background: linear-gradient(135deg, rgb(46, 51, 60), rgb(24, 29, 37));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 32px rgba(0, 0, 0, .4);
 }
 .tabbar a {
@@ -647,14 +647,14 @@ input:disabled { opacity: 1; color: #b8b7b1; -webkit-text-fill-color: #b8b7b1; b
 .note-btn svg { width:22px; height:22px; }
 .note-btn.has-note { color:#4ade80; border-color:rgba(74,222,128,.65); background:rgba(74,222,128,.12); }
 body.note-pop-open { overflow:hidden; }
-.note-pop-backdrop { position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); background:rgba(5,8,13,.78); overflow:auto; }
+.note-pop-backdrop { position:absolute; inset:0; z-index:70; display:grid; place-items:center; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); background:rgba(5,8,13,.78); overflow:auto; }
 .note-pop { width:min(100%,360px); padding:16px; display:grid; gap:10px; }
 .note-pop-title { color:#ffd396; font-size:var(--text-lg); line-height:1.25; overflow-wrap:anywhere; }
 .note-pop-text { min-height:120px; max-height:42vh; resize:vertical; font-size:16px; line-height:1.45; }
 .note-pop-date { font-size:var(--text-xs); color:var(--color-text-muted); margin:0; }
 .note-pop-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .note-pop-actions .note-pop-delete { grid-column:1 / -1; }
-.rest-screen { position:fixed; inset:0; z-index:90; display:grid; place-items:center; overflow:auto; background:#151a22; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.rest-screen { position:absolute; inset:0; z-index:90; display:grid; place-items:center; overflow:auto; background:#151a22; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
 .rest-screen[hidden], .rest-mini[hidden] { display:none; }
 body.rest-screen-open { overflow:hidden; }
 .rest-screen-card { width:min(100%,440px); text-align:center; padding:clamp(12px,4vw,24px); }
@@ -665,14 +665,22 @@ body.rest-screen-open { overflow:hidden; }
 .rest-controls .btn:disabled { opacity:.45; cursor:default; }
 .rest-controls [data-rest-sound] { grid-column:1 / -1; }
 [data-rest-sound].is-muted { color:#ffd396; border-color:#68523b; }
-.rest-mini { position:fixed; z-index:45; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); left:50%; transform:translateX(-50%); width:min(calc(100% - 24px),400px); display:flex; gap:8px; padding:6px; background:#202632; border:1px solid #68523b; border-radius:14px; box-shadow:var(--shadow-lg); }
+.rest-mini { position:absolute; z-index:45; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); left:50%; transform:translateX(-50%); width:min(calc(100% - 24px),400px); display:flex; gap:8px; padding:6px; background:#202632; border:1px solid #68523b; border-radius:14px; box-shadow:var(--shadow-lg); }
 .rest-mini .btn:first-child { flex:1; justify-content:space-between; text-align:left; padding-inline:12px; }
 body.rest-mini-open #app { padding-bottom:110px; }
-/* Tastiera su iPhone: la barra si nasconde mentre si scrive; se WebKit lascia
-   gli elementi fissi fuori posto dopo la chiusura, --viewport-shift li riallinea. */
+/* Schermata fissa: il documento non scorre, scorre solo #view. Barra, timer e finestre
+   sono position:absolute dentro body, non fixed: su iPhone WebKit sposta gli elementi
+   fixed dopo l'uso della tastiera. Non usare position:fixed né window.scrollTo. */
+html { height:100%; overflow:hidden; background:#0d1015; }
+body { position:relative; height:100%; height:100dvh; min-height:0; padding-bottom:0; overflow:hidden; isolation:isolate; }
+.view { position:absolute; inset:0; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; scroll-padding-bottom:110px; padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+body.note-pop-open .view, body.rest-screen-open .view { overflow:hidden; }
 html.keyboard-open .tabbar { display:none; }
-html.viewport-shifted :is(.tabbar, .rest-mini, .rest-screen, .toast-zone, .note-pop-backdrop, .overlay:not(.overlay-fitted)),
-html.viewport-shifted body::before, html.viewport-shifted body::after { translate:0 var(--viewport-shift); }
+/* Spazio per portare ogni campo sopra la tastiera scorrendo #view e non il documento.
+   Niente scroll-padding qui: il browser conta già la tastiera e lo sommerebbe. */
+html.keyboard-open .view { overscroll-behavior-y:auto; padding-bottom:calc(var(--keyboard-h, 0px) + 24px); scroll-padding-bottom:0; }
+html.viewport-shifted body:not(:has(> .overlay-fitted)) { translate:0 var(--viewport-shift); }
+html.plan-sorting .view { overflow-anchor:none; }
 .history-edit-trigger { margin-top:14px; }
 .history-editor-group + .history-editor-group { margin-top:18px; }
 .history-editor-group h3 { margin-bottom:8px; overflow-wrap:anywhere; }
@@ -781,11 +789,25 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 </style>
 </head>
 <body>
+<div id="view" class="view">
 <div id="local-status" class="local-status" aria-live="polite"></div>
 <div id="app" class="app-root"></div>
+</div>
 <div class="toast-zone" id="toast-zone" aria-live="polite"></div>
 <nav class="tabbar" id="tabbar" aria-label="Navigazione principale"></nav>
 
+<script>
+/* La pagina scorre dentro #view, mai nel documento: vedi "Schermata fissa" nel CSS. */
+const PalestraView = (() => {
+  const el = document.getElementById('view');
+  return {
+    el,
+    get y() { return el.scrollTop; },
+    to(y) { el.scrollTop = y; },
+    by(dy) { el.scrollTop += dy; }
+  };
+})();
+</script>
 <script>
 /* Backup portabili: nessun account e nessun invio a servizi online. */
 (() => {
@@ -1430,7 +1452,7 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
           '<a class="btn btn-primary btn-block" href="#/guida">Torna all’indice</a>') + '</div>';
     }
     // I capitoli sono lunghi: lo scorrimento animato verso l'alto distrarrebbe.
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    PalestraView.to(0);
   }
   function cardHTML() {
     return '<a class="card guide-card" href="#/guida" data-testid="card-guide"><span>' + ICONS.list + '</span><span><strong>Guida all’uso</strong><small>Dal primo utilizzo a storico, carichi suggeriti e backup</small></span>' + ICONS.chev + '</a>';
@@ -2820,10 +2842,10 @@ function currentRoute() {
 }
 function render(options = {}) {
   const h = location.hash;
-  const previousY = options.preserveScroll === true ? window.scrollY : null;
-  if (previousY === null) window.scrollTo(0, 0);
+  const previousY = options.preserveScroll === true ? PalestraView.y : null;
+  if (previousY === null) PalestraView.to(0);
   renderTabbar(h);
-  if (h.startsWith('#/scheda/')) { renderSchedaDetail(h.split('/')[2]); if (previousY !== null) window.scrollTo(0, previousY); return; }
+  if (h.startsWith('#/scheda/')) { renderSchedaDetail(h.split('/')[2]); if (previousY !== null) PalestraView.to(previousY); return; }
   if (h.startsWith('#/guida')) { PalestraGuide.render($app, h.split('/')[2]); return; }
   (routes[h] || renderHome)($app);
 }
@@ -2930,7 +2952,7 @@ const PalestraQuick = (() => {
       if (!active || location.hash !== route) return;
       const target = [...$app.querySelectorAll('[data-item]')].find((el) => el.dataset.item === day.id + ':' + itemId) ||
         [...$app.querySelectorAll('[data-addex]')].find((el) => el.dataset.addex === day.id);
-      if (target) window.scrollTo(0, Math.max(0, window.scrollY + target.getBoundingClientRect().top - 20));
+      if (target) PalestraView.to(Math.max(0, PalestraView.y + target.getBoundingClientRect().top - 20));
     }
     function stop() {
       active = false;
@@ -3361,7 +3383,7 @@ const PalestraStats = (() => {
     container.querySelector('[data-deload]').onclick = () => {
       db.deloadUntil = deloadActive() ? null : Date.now() + 7 * 86400000;
       saveDB();
-      const y = window.scrollY; draw(container); window.scrollTo(0, y);
+      const y = PalestraView.y; draw(container); PalestraView.to(y);
       toast(db.deloadUntil ? 'Scarico attivo dal prossimo allenamento' : 'Scarico terminato');
     };
     container.querySelector('[data-goal]').onchange = (event) => { db.weeklyGoal = Number(event.target.value); saveDB(); draw(container); };
@@ -3478,9 +3500,9 @@ const PalestraHold = (() => {
     saveDB();
     const container = $app.querySelector('[data-sets="' + exId + '"]');
     if (!container) return;
-    const y = window.scrollY;
+    const y = PalestraView.y;
     render({ preserveScroll: true });
-    window.scrollTo(0, y);
+    PalestraView.to(y);
     const button = $app.querySelector('[data-setdone="' + exId + ':' + index + '"]');
     // Nel primo esercizio di una superserie la spunta arriva dal secondo.
     if (button && !setIsLinked(exId, index)) toggleSetDone(button);
@@ -3531,9 +3553,9 @@ const PalestraSessionEdit = (() => {
     return sessionDay(as);
   }
   function redraw() {
-    const y = window.scrollY;
+    const y = PalestraView.y;
     render({ preserveScroll: true });
-    window.scrollTo(0, y);
+    PalestraView.to(y);
   }
   function release(as, exId) {
     // Le serie compilate restano e finiscono nello storico; le righe vuote no.
@@ -4238,7 +4260,7 @@ const PalestraPlanOrder = (() => {
       const edge = 60;
       const dy = drag.y < top + edge && rect.top < top ? -Math.min(15, (top + edge - drag.y) / 4) :
         drag.y > bottom - edge && rect.bottom > bottom ? Math.min(15, (drag.y - bottom + edge) / 4) : 0;
-      if (dy) window.scrollBy(0, dy);
+      if (dy) PalestraView.by(dy);
       moveRow();
       drag.frame = requestAnimationFrame(frame);
     }
@@ -4987,9 +5009,8 @@ try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) { /* facoltat
 })();
 </script>
 <script>
-/* Barra e altri elementi fissi al loro posto dopo la tastiera.
-   Su iOS 26 WebKit può non riportare a zero visualViewport.offsetTop alla chiusura
-   (bugs.webkit.org 297779 e 300523): tutto ciò che è position:fixed resta spostato in alto. */
+/* Tastiera su iPhone. WebKit su iOS 26 e 27 può lasciare la finestra spostata o
+   rimpicciolita dopo la chiusura (bugs.webkit.org 297779): qui si rimette in ordine. */
 (() => {
   'use strict';
   const viewport = window.visualViewport;
@@ -4997,15 +5018,14 @@ try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) { /* facoltat
   const root = document.documentElement;
   const MIN_KEYBOARD = 120;
   const SETTLE_MS = 250;
-  let open = false, touching = false, needsNudge = false, timer = null;
-  let width = window.innerWidth, fullHeight = Math.max(window.innerHeight, viewport.height);
+  let open = false, closedNow = false, timer = null;
+  let width = window.innerWidth, fullHeight = window.innerHeight;
 
   const editing = () => !!document.activeElement?.matches?.('input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"], [type="range"]), textarea');
-  function keyboardShown() {
+  function measure() {
     if (window.innerWidth !== width) { width = window.innerWidth; fullHeight = window.innerHeight; }
     fullHeight = Math.max(fullHeight, window.innerHeight);
-    // Con una tastiera fisica l'altezza non cambia e la barra resta visibile.
-    return editing() && fullHeight - viewport.height * viewport.scale > MIN_KEYBOARD;
+    return fullHeight - viewport.height * viewport.scale;
   }
   function align() {
     // Senza tastiera né zoom le due aree coincidono: ogni scarto è un residuo.
@@ -5014,37 +5034,36 @@ try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) { /* facoltat
     if (shift > 1) root.style.setProperty('--viewport-shift', shift + 'px');
     else root.style.removeProperty('--viewport-shift');
   }
-  function nudge() {
-    // Uno scorrimento di 1 px, subito annullato, fa ricalcolare le posizioni a WebKit.
-    const step = window.scrollY > 0 ? -1 : 1;
-    const before = window.scrollY;
-    window.scrollBy(0, step);
-    const moved = window.scrollY - before;
-    requestAnimationFrame(() => {
-      if (moved) window.scrollBy(0, -moved);
-      requestAnimationFrame(() => { if (!open) { root.classList.remove('keyboard-open'); align(); } });
-    });
+  function restore() {
+    // Il documento non scorre mai: se iOS lo ha spostato per mostrare il campo, torna a zero.
+    window.scrollTo(0, 0);
+    if (window.innerHeight < fullHeight - 4) {
+      // Altezza rimasta ridotta: ridisegnare la pagina la fa ricalcolare.
+      const y = PalestraView.y;
+      PalestraView.el.style.display = 'none';
+      void document.body.offsetHeight;
+      PalestraView.el.style.display = '';
+      PalestraView.to(y);
+    }
   }
   function settle() {
     timer = null;
     if (open) return;
-    // Non interrompere lo scorrimento col dito: si riprova quando lo solleva.
-    if (needsNudge && !touching) { needsNudge = false; nudge(); return; }
     root.classList.remove('keyboard-open');
+    root.style.removeProperty('--keyboard-h');
+    if (closedNow) { closedNow = false; restore(); }
     align();
   }
   function update() {
-    const shown = keyboardShown();
-    if (shown && !open) {
-      open = true;
-      needsNudge = false;
-      root.classList.add('keyboard-open');
-      align();
-    } else if (!shown && open) {
-      open = false;
-      needsNudge = true;
+    const covered = measure();
+    // Con una tastiera fisica l'altezza non cambia e la barra resta visibile.
+    const shown = editing() && covered > MIN_KEYBOARD;
+    if (shown) {
+      if (!open) { open = true; closedNow = false; root.classList.add('keyboard-open'); align(); }
+      root.style.setProperty('--keyboard-h', Math.round(covered) + 'px');
+      return;
     }
-    if (open) return;
+    if (open) { open = false; closedNow = true; }
     if (viewport.offsetTop < 1) align();
     clearTimeout(timer);
     timer = setTimeout(settle, SETTLE_MS);
@@ -5058,11 +5077,6 @@ try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) { /* facoltat
   document.addEventListener('focusin', update);
   // Al focusout il campo successivo non è ancora attivo: aspetta il giro dopo.
   document.addEventListener('focusout', () => setTimeout(update, 0));
-  document.addEventListener('touchstart', () => { touching = true; }, { passive: true });
-  ['touchend', 'touchcancel'].forEach((type) => document.addEventListener(type, (event) => {
-    touching = event.touches.length > 0;
-    if (!touching) update();
-  }, { passive: true }));
 })();
 </script>
 <script>
