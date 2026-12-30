@@ -1,7 +1,7 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.23';
+const VERSION = '1.24';
 const NOTES = [
-  'Su alcuni iPhone la barra in basso restava a metà schermo dopo aver usato la tastiera: ora torna al suo posto.',
+  'Nuovo tentativo per gli iPhone su cui la barra in basso finisce a metà schermo: ora la pagina scorre in modo diverso e la barra non si muove più con lei.',
   'Mentre scrivi con la tastiera sullo schermo, la barra si nasconde.'
 ];
 const PREFIX = 'palestra-';
