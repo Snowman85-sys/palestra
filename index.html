@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.24">
+<meta name="palestra-edition" content="online-1.25">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -719,6 +719,15 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 .set-done.is-linked[aria-pressed="false"] { border-style:dashed; border-color:rgba(255,255,255,.18); color:#9aa0a8; font-weight:500; }
 .set-done svg { width:20px; height:20px; }
 .set-done[aria-pressed="true"] { color:#0f1a12; background:#4ade80; border-color:#4ade80; }
+.set-done.is-record[aria-pressed="true"] { color:#2a1a05; background:#ffb45d; border-color:#ffb45d; }
+.chip-accent.is-new-record { color:#2a1a05; background:#ffb45d; }
+.record-title { display:flex; align-items:center; gap:8px; font-weight:700; color:#ffb45d; }
+.record-title svg { width:20px; height:20px; flex:none; }
+.record-list { list-style:none; padding:0; margin:4px 0 12px; }
+.record-list li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:8px 0; border-bottom:1px solid var(--color-divider); font-size:14px; line-height:1.4; }
+.record-list li > span { min-width:0; overflow-wrap:anywhere; }
+.record-list small { display:block; font-size:12px; color:#a9adb4; }
+.record-list strong { flex:none; color:#ffd396; font-variant-numeric:tabular-nums; }
 .suggestion { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:8px 12px; border-radius:12px; background:rgba(255,180,93,.10); font-size:13px; line-height:1.45; }
 .suggestion .btn { flex:none; min-height:40px; }
 .backup-banner { display:grid; justify-content:stretch; gap:10px; margin:12px 0; }
@@ -1342,13 +1351,13 @@ const PalestraView = (() => {
       '<ul><li><strong>Inizia ora</strong>, nel riquadro “Prossimo allenamento”: l’app propone il giorno che segue l’ultimo fatto e il cronometro parte subito.</li><li>Tocca un giorno qualsiasi dall’elenco: vedi prima gli esercizi, poi parti con <strong>Inizia allenamento</strong>.</li></ul>' +
       '<p>Il numero tra parentesi accanto a ogni giorno dice quante volte l’hai completato.</p>' +
       '<h2>Registrare le serie</h2><p>Le righe sono già pronte, una per ogni serie prevista.</p>' +
-      '<ol><li>Scrivi peso e ripetizioni che hai fatto davvero.</li><li>Tocca il numero della serie, nella colonna <strong>Fatta</strong>. Parte il recupero e, se hai battuto un record, l’app te lo dice.</li></ol>' +
+      '<ol><li>Scrivi peso e ripetizioni che hai fatto davvero.</li><li>Tocca il numero della serie, nella colonna <strong>Fatta</strong>. Parte il recupero e, se hai battuto un record, il pulsante diventa una coppa ' + icon(ICONS.trophy) + '.</li></ol>' +
       '<p>In una <strong>superserie</strong> scrivi i numeri di entrambi gli esercizi e spunta la serie una volta sola, sul secondo: si segna anche sul primo. Se il primo ha più serie del secondo, quelle in più si spuntano da sole.</p>' +
       '<ul><li>Il simbolo ' + icon(copySetIcon) + ' copia il valore nella serie sotto.</li><li><strong>Serie extra</strong> aggiunge una riga con i valori dell’ultima.</li><li><strong>usa questi carichi</strong> riempie le righe con pesi e ripetizioni della volta scorsa.</li><li>Negli esercizi cardio registri minuti e distanza.</li></ul>' +
       note('Nello storico finiscono le serie che spunti e quelle in cui scrivi i numeri. Le righe riempite dall’app, per esempio con “usa questi carichi” o “Serie extra”, contano solo dopo la spunta o una correzione.') +
       '<h2>Le note</h2><p>Tocca ' + icon(ICONS.note) + ' per scrivere un appunto sull’esercizio, come l’altezza del sedile o la presa. Lo ritrovi in tutte le schede che lo contengono.</p>' +
       '<h2>Uscire e rientrare</h2><p>Puoi cambiare sezione o chiudere l’app: l’allenamento resta aperto con le serie scritte e il tempo totale continua a contare.</p>' +
-      '<h2>Terminare</h2><p>Tocca <strong>Termina e salva</strong> e conferma. Le righe vuote e quelle solo copiate vengono scartate: la conferma ti dice quante sono. Subito dopo vedi <strong>Com’è andata</strong>: record battuti e confronto di volume, serie e durata con l’ultima volta che hai fatto lo stesso giorno.</p>' +
+      '<h2>Terminare</h2><p>Tocca <strong>Termina e salva</strong> e conferma. Le righe vuote e quelle solo copiate vengono scartate: la conferma ti dice quante sono. Subito dopo vedi <strong>Com’è andata</strong>: l’elenco dei record battuti, con il valore precedente, e il confronto di volume, serie e durata con l’ultima volta che hai fatto lo stesso giorno.</p>' +
       '<p><strong>Annulla</strong> invece chiude l’allenamento e ne perde le serie. Anche qui l’app chiede conferma.</p>' },
 
     { id: 'cambiare', title: 'Macchina occupata? Cambia al volo', sub: 'Sostituire, spostare e aggiungere durante l’allenamento', go: ['#/', 'Vai ad Allenamento'], html: () =>
@@ -1378,7 +1387,7 @@ const PalestraView = (() => {
       '<ul><li><strong>Hai fatto 10, 10, 10</strong>: obiettivo raggiunto, oggi l’app propone 62,5 kg. Tocca <strong>+2,5 kg</strong> per inserirli nelle serie ancora da fare.</li><li><strong>Hai fatto 10, 9, 8</strong>: resta a 60 kg e punta a 3 serie da 10.</li></ul>' +
       '<p>L’aumento è di 2,5 kg, oppure di 1 kg se usi meno di 20 kg. È un calcolo sui numeri che hai scritto: tecnica, stanchezza e dolori li valuti tu.</p>' +
       '<p>Il suggerimento non compare la prima volta, nel cardio, negli esercizi a tempo e con drop set o rest-pause.</p>' +
-      '<h2>Record</h2><p>Un record è un peso più alto, oppure lo stesso peso con più ripetizioni. Lo vedi sotto il nome dell’esercizio.</p>' +
+      '<h2>Record</h2><p>Un record è un peso più alto, oppure lo stesso peso con più ripetizioni. Lo vedi sotto il nome dell’esercizio.</p><p>Quando una serie spuntata lo batte, al posto della spunta compare la coppa ' + icon(ICONS.trophy) + ' e l’etichetta mostra il nuovo record. La prima volta che fai un esercizio non c’è coppa, perché manca un record da battere.</p>' +
       '<h2>“Fermo da 3 sessioni”</h2><p>Compare quando le ultime 3 sessioni non hanno superato quella precedente. Tocca <strong>Variante</strong> per scegliere un altro esercizio, con quelli dello stesso muscolo in cima, oppure valuta una settimana di scarico.</p>' +
       '<h2>Settimana di scarico</h2><p>In <strong>Storico</strong>, scheda <strong>Andamento</strong>, tocca <strong>Inizia lo scarico</strong>. Per 7 giorni ogni allenamento ha circa un terzo di serie in meno e propone carichi ridotti di circa il 20%: tocca <strong>Usa</strong> per inserirli.</p>' +
       '<p>La scheda non cambia e alla fine tutto torna normale da solo. Dopo lo scarico i suggerimenti ripartono dai tuoi carichi abituali.</p>' },
@@ -1389,7 +1398,7 @@ const PalestraView = (() => {
       '<ul><li>Tocca <strong>Dettagli</strong> per vedere ogni serie.</li><li><strong>Modifica i valori</strong> corregge un numero sbagliato.</li><li><strong>Elimina allenamento</strong> lo toglie dallo storico e dai record.</li><li><strong>Aggiungi allenamento dimenticato</strong> registra una sessione fatta senza app: scegli la data e il giorno della scheda, poi scrivi le serie.</li></ul>' +
       '<h2>Per esercizio</h2><p>Scegli un esercizio per vederne il record, l’ultimo carico, il grafico nel tempo e tutte le sessioni.</p>' +
       '<p>Il <strong>massimale stimato</strong> è il peso che potresti sollevare una sola volta, calcolato dalle serie fino a 12 ripetizioni. È una stima, non un carico da provare senza preparazione.</p>' +
-      '<h2>Andamento</h2><ul><li><strong>Obiettivo settimanale</strong>: i giorni fatti e le settimane di fila riuscite.</li><li><strong>Calendario</strong>: i giorni in cui ti sei allenato. Le frecce cambiano mese.</li><li><strong>Serie per muscolo</strong>: quante ne hai fatte questa settimana e, tra parentesi, la media delle 4 precedenti. Ti fa vedere se trascuri un gruppo.</li><li><strong>Esercizi fermi</strong>: quelli delle tue schede che non migliorano da 3 sessioni.</li><li><strong>Settimana di scarico</strong>: la attivi e la chiudi da qui.</li></ul>' +
+      '<h2>Andamento</h2><ul><li><strong>Obiettivo settimanale</strong>: i giorni fatti e le settimane di fila riuscite.</li><li><strong>Calendario</strong>: i giorni in cui ti sei allenato. Le frecce cambiano mese.</li><li><strong>Bacheca dei record</strong>: il miglior risultato di ogni esercizio con peso o a tempo, con la data.</li><li><strong>Serie per muscolo</strong>: quante ne hai fatte questa settimana e, tra parentesi, la media delle 4 precedenti. Ti fa vedere se trascuri un gruppo.</li><li><strong>Esercizi fermi</strong>: quelli delle tue schede che non migliorano da 3 sessioni.</li><li><strong>Settimana di scarico</strong>: la attivi e la chiudi da qui.</li></ul>' +
       '<h2>Riepilogo del mese in PDF</h2><ol><li>In <strong>Andamento</strong> scegli il mese con le frecce del calendario.</li><li>Tocca <strong>Riepilogo del mese</strong>: vedi allenamenti, volume, tempo, record, serie per muscolo e muscoli trascurati.</li><li>Tocca <strong>Salva PDF</strong> per salvarlo o condividerlo, per esempio con chi ti segue in palestra.</li></ol>' +
       note('Il PDF serve per leggere e condividere. Non è un backup: da un PDF non puoi recuperare i dati.') },
 
@@ -2103,6 +2112,7 @@ const ICONS = {
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
   timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4M12 14v4M8 20h8M10 18h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
@@ -3273,7 +3283,8 @@ const PalestraStats = (() => {
       .filter((row) => row.now || row.then);
     const show = (value, unit) => value == null ? '—' : itNum(+value.toFixed(1)) + (unit ? ' ' + unit : '');
     openSheet('Com’è andata',
-      (records.length ? '<p data-testid="summary-records"><strong>Record battuti:</strong> ' + esc(records.join(', ')) + '</p>' : '') +
+      (records.length ? '<div data-testid="summary-records"><p class="record-title">' + ICONS.trophy + (records.length === 1 ? ' 1 record battuto' : ' ' + records.length + ' record battuti') + '</p><ul class="record-list">' +
+        records.map((x) => '<li><span>' + esc(x.name) + '<small>prima ' + x.before + '</small></span><strong>' + x.now + '</strong></li>').join('') + '</ul></div>' : '') +
       '<table class="compare" data-testid="summary-table"><thead><tr><th>' + esc(session.dayName) + '</th><th>Oggi</th>' + (before ? '<th>' + fmtDateShort(new Date(before.date).toLocaleDateString('sv-SE')) + '</th><th>Diff.</th>' : '') + '</tr></thead><tbody>' +
       rows.map((row) => {
         const diff = row.now != null && row.then != null ? +(row.now - row.then).toFixed(1) : null;
@@ -3282,6 +3293,31 @@ const PalestraStats = (() => {
       }).join('') + '</tbody></table>' +
       (!before ? '<p class="meta" style="margin-top:10px">Dalla prossima volta qui vedrai il confronto.</p>' : session.deload ? '<p class="meta" style="margin-top:10px">Oggi era scarico: numeri più bassi sono previsti.</p>' : ''),
       '<button class="btn btn-primary btn-block" data-sheet-close data-testid="button-summary-close">Chiudi</button>');
+  }
+
+  /* Bacheca: il record di ogni esercizio con la data in cui è stato raggiunto, dal più recente. */
+  const BOARD_ROWS = 5;
+  let boardOpen = false;
+  function boardData() {
+    const best = new Map();
+    db.sessions.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach((s) => s.entries.forEach(({ exId, sets }) => {
+      if (!exById(exId) || isCardio(exId)) return;
+      const timed = isTimed(exId);
+      sets.forEach((set) => {
+        const top = best.get(exId)?.set;
+        if (timed ? set.sec > (top?.sec || 0) : beats(set, top)) best.set(exId, { set, date: s.date });
+      });
+    }));
+    return [...best].map(([exId, { set, date }]) => ({ name: exById(exId).name, text: isTimed(exId) ? set.sec + ' s' : recordText(set), date }))
+      .sort((a, b) => new Date(b.date) - new Date(a.date) || a.name.localeCompare(b.name, 'it'));
+  }
+  function boardHTML() {
+    const all = boardData(), shown = boardOpen ? all : all.slice(0, BOARD_ROWS);
+    return '<section class="card" data-testid="card-records"><h2 class="card-title">Bacheca dei record</h2>' + (all.length ?
+      '<p class="meta" style="margin:6px 0">Il miglior risultato di ogni esercizio, dal più recente.</p><ul class="record-list">' +
+      shown.map((x) => '<li><span>' + esc(x.name) + '<small>' + fmtDate(x.date) + '</small></span><strong>' + x.text + '</strong></li>').join('') + '</ul>' +
+      (all.length > BOARD_ROWS ? '<button class="btn btn-ghost btn-block" data-board aria-expanded="' + boardOpen + '" data-testid="button-board">' + (boardOpen ? 'Mostra solo gli ultimi ' + BOARD_ROWS : 'Mostra tutti (' + all.length + ')') + '</button>' : '') :
+      '<p class="meta" style="margin-top:6px">Ancora vuota: si riempie quando salvi serie con un peso o a tempo.</p>') + '</section>';
   }
 
   function stalledHTML() {
@@ -3378,8 +3414,10 @@ const PalestraStats = (() => {
     container.innerHTML = goalHTML() +
       '<label class="field" style="margin:16px 0"><span>Obiettivo settimanale</span><select class="select" data-goal data-testid="select-goal">' +
       [1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '"' + (n === db.weeklyGoal ? ' selected' : '') + '>' + n + (n === 1 ? ' giorno' : ' giorni') + '</option>').join('') + '</select></label>' +
-      calendarHTML() + '<button class="btn btn-outline btn-block" style="margin:0 0 16px" data-report data-testid="button-report">Riepilogo del mese</button>' + musclesHTML() + stalledHTML() + deloadHTML();
+      calendarHTML() + '<button class="btn btn-outline btn-block" style="margin:0 0 16px" data-report data-testid="button-report">Riepilogo del mese</button>' + boardHTML() + musclesHTML() + stalledHTML() + deloadHTML();
     container.querySelector('[data-report]').onclick = () => openReport(monthOffset);
+    const board = container.querySelector('[data-board]');
+    if (board) board.onclick = () => { boardOpen = !boardOpen; const y = PalestraView.y; draw(container); PalestraView.to(y); };
     container.querySelector('[data-deload]').onclick = () => {
       db.deloadUntil = deloadActive() ? null : Date.now() + 7 * 86400000;
       saveDB();
@@ -3730,7 +3768,6 @@ function renderActiveSession() {
     if (!ex) continue;
     const sets = as.entries[it.exId] || [];
     const last = lastSessionWith(it.exId);
-    const best = bestSetFor(it.exId);
     html += '<div class="ex-block" data-exblock="' + it.exId + '" data-item="' + as.dayId + ':' + it.id + '">' +
       '<div class="ex-block-head"><h3>' + PalestraIntensity.prefix(day, it) + esc(ex.name) + '</h3>' +
       '<span class="target"><strong>' + (isCardio(it.exId) ? esc(it.series) + (Number(it.series) === 1 ? ' blocco' : ' blocchi') : esc(it.series) + '×' + esc(it.reps) + (isTimed(it.exId) && /^\s*\d+(\s*[-–]\s*\d+)?\s*$/.test(it.reps) ? ' s' : '')) + '</strong>' + (it.recupero ? '<small>' + esc(it.recupero) + ' rec</small>' : '') + '</span>' +
@@ -3743,9 +3780,8 @@ function renderActiveSession() {
     } else {
       html += '<p class="hint-last">Prima volta con questo esercizio</p>';
     }
-    const hold = isTimed(it.exId) ? bestHold(it.exId) : 0;
-    if (hold) html += '<div class="chip-row"><span class="chip chip-accent">Record: ' + hold + ' s</span></div>';
-    else if (best) html += '<div class="chip-row"><span class="chip chip-accent">Record: ' + recordText(best) + '</span></div>';
+    const chip = recordChip(it.exId);
+    if (chip) html += '<div class="chip-row"><span class="chip chip-accent' + (chip.isNew ? ' is-new-record' : '') + '" data-record-chip="' + it.exId + '">' + chip.text + '</span></div>';
     const tip = suggestFor(it);
     const light = as.deload ? deloadFor(it.exId) : null;
     if (as.deload) {
@@ -3867,6 +3903,25 @@ function sessionRecord(exId, set) {
   const best = bestSetFor(exId);
   return !!best && !isCardio(exId) && beats(set, best);
 }
+/* Serie spuntate che battono lo storico e le coppe delle righe precedenti: hanno la coppa al posto della spunta. */
+function recordSets(exId) {
+  const timed = isTimed(exId), won = [];
+  for (const set of db.activeSession?.entries[exId] || []) {
+    const top = won.at(-1);
+    if (set.done && sessionRecord(exId, set) && (!top || (timed ? set.sec > top.sec : beats(set, top)))) won.push(set);
+  }
+  return won;
+}
+function recordChip(exId) {
+  const timed = isTimed(exId), text = (set) => timed ? set.sec + ' s' : recordText(set);
+  const top = recordSets(exId).at(-1);
+  if (top) return { isNew: true, text: 'Nuovo record: ' + text(top) };
+  const best = timed && bestHold(exId) ? { sec: bestHold(exId) } : null;
+  if (best) return { isNew: false, text: 'Record: ' + text(best) };
+  const lifted = bestSetFor(exId);
+  return lifted ? { isNew: false, text: 'Record: ' + recordText(lifted) } : null;
+}
+const setDoneLabel = (index, record) => 'Serie ' + (index + 1) + ' fatta' + (record ? ', nuovo record' : '');
 /* Superserie: la serie si spunta una volta sola, sul secondo esercizio, e vale per entrambi.
    Le serie in più del primo, senza una corrispondente nel secondo, si spuntano da sole. */
 function setIsLinked(exId, index, as = db.activeSession) {
@@ -3876,12 +3931,17 @@ function setIsLinked(exId, index, as = db.activeSession) {
   return !!own && !!other && (!other.done || !!own.done);
 }
 function paintSetDone(exId) {
+  const won = recordSets(exId), chip = recordChip(exId), chipEl = $app.querySelector('[data-record-chip="' + exId + '"]');
+  if (chip && chipEl) { chipEl.textContent = chip.text; chipEl.classList.toggle('is-new-record', chip.isNew); }
   $app.querySelectorAll('[data-sets="' + exId + '"] [data-setdone]').forEach((button, i) => {
     const set = db.activeSession?.entries[exId]?.[i];
     if (!set) return;
     button.classList.toggle('is-linked', setIsLinked(exId, i));
     button.setAttribute('aria-pressed', String(!!set.done));
-    button.innerHTML = set.done ? ICONS.check : String(i + 1);
+    const record = won.includes(set);
+    button.classList.toggle('is-record', record);
+    button.setAttribute('aria-label', setDoneLabel(i, record));
+    button.innerHTML = record ? ICONS.trophy : set.done ? ICONS.check : String(i + 1);
   });
 }
 function toggleSetDone(button) {
@@ -3911,10 +3971,7 @@ function toggleSetDone(button) {
   saveDB();
   members.forEach(paintSetDone);
   if (!done) return;
-  const records = changing.filter((x) => {
-    const others = as.entries[x.exId].filter((y) => y !== x.set && y.done);
-    return sessionRecord(x.exId, x.set) && others.every((y) => isTimed(x.exId) ? x.set.sec > (y.sec || 0) : beats(x.set, y));
-  }).map((x) => (changing.length > 1 ? (exById(x.exId)?.name || 'Esercizio') + ' ' : '') + (isTimed(x.exId) ? x.set.sec + ' s' : recordText(x.set)));
+  const records = changing.filter((x) => recordSets(x.exId).includes(x.set)).map((x) => (changing.length > 1 ? (exById(x.exId)?.name || 'Esercizio') + ' ' : '') + (isTimed(x.exId) ? x.set.sec + ' s' : recordText(x.set)));
   if (records.length) toast((records.length > 1 ? 'Nuovi record: ' : 'Nuovo record: ') + records.join(', ') + '!');
   // Nelle superserie il recupero è quello del secondo esercizio.
   const restId = members.at(-1);
@@ -3937,8 +3994,9 @@ function setRowHTML(exId, i, st, hasNext) {
     '" value="' + esc(st[key] == null ? '' : itNum(st[key])) + '" data-field="' + key + '" data-ex="' + exId + '" data-i="' + i + '" aria-label="Serie ' + (i + 1) + ' ' + label + '"></span>' +
     (hasNext ? '<button class="btn btn-ghost set-copy" data-copy-set="' + key + '" aria-label="Copia ' + label + ' dalla serie ' + (i + 1) + ' alla serie ' + (i + 2) + '" title="Copia nella serie sotto"' +
     (Number.isFinite(st[key]) ? '' : ' disabled') + '>' + copySetIcon + '</button>' : '<span class="set-copy-spacer" aria-hidden="true"></span>') + '</span>';
+  const record = !!st.done && recordSets(exId).includes(st);
   return '<div class="set-row set-copy-layout" data-setrow="' + exId + ':' + i + '">' +
-    '<button type="button" class="set-done' + (setIsLinked(exId, i) ? ' is-linked' : '') + '" data-setdone="' + exId + ':' + i + '" data-testid="button-done-' + exId + '-' + i + '" aria-pressed="' + !!st.done + '" aria-label="Serie ' + (i + 1) + ' fatta">' + (st.done ? ICONS.check : i + 1) + '</button>' +
+    '<button type="button" class="set-done' + (setIsLinked(exId, i) ? ' is-linked' : '') + (record ? ' is-record' : '') + '" data-setdone="' + exId + ':' + i + '" data-testid="button-done-' + exId + '-' + i + '" aria-pressed="' + !!st.done + '" aria-label="' + setDoneLabel(i, record) + '">' + (record ? ICONS.trophy : st.done ? ICONS.check : i + 1) + '</button>' +
     (isCardio(exId) ? field('min', 'decimal', 'minuti') + field('km', 'decimal', 'distanza in km') :
       field('kg', 'decimal', 'carico in kg') + (isTimed(exId) ? field('sec', 'numeric', 'secondi') : field('reps', 'numeric', 'ripetizioni'))) +
     '<button class="btn-icon" style="min-width:40px;min-height:40px" data-delset="' + exId + ':' + i + '" aria-label="Elimina serie ' + (i + 1) + '">' + ICONS.trash + '</button></div>';
@@ -4041,7 +4099,11 @@ function bindActiveSession(el) {
       (empty ? ' Righe ancora vuote: ' + empty + ', non verranno salvate.' : ''), 'Termina e salva', () => {
     if (db.activeSession !== as) return;
     PalestraWorkout.markCompleted();
-    const records = entries.filter((entry) => entry.sets.some((set) => sessionRecord(entry.exId, set))).map((entry) => exById(entry.exId)?.name || 'Esercizio');
+    const records = entries.map(({ exId, sets }) => {
+      const timed = isTimed(exId);
+      const top = sets.filter((set) => sessionRecord(exId, set)).reduce((best, set) => !best || (timed ? set.sec > best.sec : beats(set, best)) ? set : best, null);
+      return top && { name: exById(exId)?.name || 'Esercizio', now: timed ? top.sec + ' s' : recordText(top), before: timed ? bestHold(exId) + ' s' : recordText(bestSetFor(exId)) };
+    }).filter(Boolean);
     const saved = { id: uid(), date: new Date().toISOString(), schedaId: as.schedaId, dayId: as.dayId, startedAt: PalestraWorkout.startTime(as), durationSeconds: PalestraWorkout.elapsed(as), schedaName: scheda ? scheda.name : '', dayName: day ? day.name : 'Allenamento', entries, ...(as.deload ? { deload: true } : {}) };
     db.sessions.unshift(saved);
     db.activeSession = null;
@@ -4067,6 +4129,7 @@ function bindActiveSession(el) {
       sets.splice(index, 1);
       saveDB();
       refreshSets(exId);
+      paintSetDone(exId);
     });
   }
 
@@ -4758,6 +4821,7 @@ document.getElementById('app').addEventListener('input', (e) => {
     const copy = t.closest('.set-copy-field')?.querySelector('[data-copy-set]');
     if (copy) copy.disabled = !Number.isFinite(sets[i][t.dataset.field]);
     saveDB();
+    if (sets.some((set) => set.done)) paintSetDone(t.dataset.ex); // una correzione può dare o togliere la coppa
   }
 });
 document.getElementById('app').addEventListener('click', (event) => {
