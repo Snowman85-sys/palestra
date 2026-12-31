@@ -1,9 +1,9 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.25';
+const VERSION = '1.26';
 const NOTES = [
-  'Quando spunti una serie che batte il tuo record, il pulsante diventa una coppa e ci resta.',
-  'A fine allenamento trovi l’elenco dei record battuti, con il valore precedente.',
-  'In Storico, Andamento, c’è la bacheca dei record: il miglior risultato di ogni esercizio con la data.'
+  'In Schede puoi importare un programma preparato con la tua IA, senza riscriverlo a mano.',
+  'Copia le istruzioni, dalle all’IA e incolla la sua risposta: contengono già i nomi dei tuoi esercizi.',
+  'Se un esercizio non è nel tuo elenco, scegli tu se abbinarlo a uno esistente o crearlo nuovo.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;

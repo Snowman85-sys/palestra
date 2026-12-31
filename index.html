@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.25">
+<meta name="palestra-edition" content="online-1.26">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -787,6 +787,32 @@ html.plan-sorting .plan-order-grip { cursor:grabbing; }
 .guide-text h2 { margin:30px 0 8px; font-size:var(--text-lg); font-weight:700; line-height:1.3; }
 .guide-text > h2:first-child { margin-top:0; }
 .guide-text h3 { margin:18px 0 6px; font-size:var(--text-base); font-family:var(--font-body); font-weight:700; }
+[data-review-save]:disabled { background:rgba(255,255,255,.06); color:var(--color-text-muted); box-shadow:none; cursor:default; }
+.plan-step + .plan-step, .meta + .plan-step { margin-top:24px; }
+.plan-step h3 { font-size:var(--text-base); }
+.plan-paste { min-height:110px; }
+.plan-errors { margin-top:16px; padding:14px 16px; border:1px solid rgba(255,171,158,.45); border-radius:13px; background:rgba(255,171,158,.07); font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.plan-errors .btn { margin-top:12px; }
+.plan-title { font-size:var(--text-lg); overflow-wrap:anywhere; }
+.plan-title + .meta { margin-top:4px; font-size:14px; color:var(--color-text-muted); }
+.plan-unknown { margin-top:12px; padding:14px; border:1px solid var(--color-border); border-radius:16px; background:rgba(255,255,255,.025); }
+.plan-unknown h4 { font-size:var(--text-base); overflow-wrap:anywhere; }
+.plan-unknown .meta { font-size:13px; color:var(--color-text-muted); margin-top:3px; }
+.plan-choices { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 8px; }
+.plan-choices .btn { flex:1 1 130px; padding:10px 12px; }
+.plan-choices .btn[aria-pressed="true"] { border-color:#ffb45d; background:rgba(255,180,93,.16); color:#ffd093; }
+.plan-choices [data-testid^="choice-near"] { flex-basis:100%; }
+.plan-group { margin-top:12px; }
+.plan-row-error { margin-top:10px; font-size:14px; }
+.plan-step > .btn-block { margin-top:12px; }
+.plan-day { border-bottom:1px solid var(--color-divider); }
+.plan-day summary { padding:12px 0; min-height:44px; font-weight:700; cursor:pointer; overflow-wrap:anywhere; }
+.plan-day small { font-weight:400; color:var(--color-text-muted); font-size:13px; }
+.plan-day ul { list-style:none; padding:0 0 12px; }
+.plan-day li { display:flex; justify-content:space-between; gap:16px; padding:6px 0; font-size:14px; }
+.plan-day li span:first-child { min-width:0; overflow-wrap:anywhere; }
+.plan-day li span:last-child { flex:none; max-width:45%; text-align:right; color:var(--color-text-muted); overflow-wrap:anywhere; }
+.plan-day .plan-skipped { opacity:.55; }
 .guide-text p { margin:10px 0; }
 .guide-text ol, .guide-text ul { margin:10px 0; padding-left:24px; }
 .guide-text li { margin:8px 0; }
@@ -901,6 +927,7 @@ const PalestraView = (() => {
   }
   function parse(raw) {
     const value = JSON.parse(raw);
+    if (value?.formato === 'palestra-scheda') throw new Error('Questa è una scheda, non un backup. Importala dalla sezione Schede.');
     if (value?.format === 'palestra-backup') {
       if (value.version !== 1) throw new Error('Questo backup richiede una versione più recente dell’app.');
       return { data: validate(value.data), exportedAt: value.exportedAt || null };
@@ -1337,7 +1364,7 @@ const PalestraView = (() => {
       '<h2>Le cinque sezioni</h2><ul><li><strong>Allenamento</strong>: da qui inizi e registri l’allenamento.</li><li><strong>Schede</strong>: i tuoi programmi, divisi in giorni.</li><li><strong>Storico</strong>: allenamenti fatti, progressi e riepiloghi.</li><li><strong>Esercizi</strong>: l’elenco degli esercizi, che puoi ampliare.</li><li><strong>Profilo</strong>: dati personali, peso, misure, backup e questa guida.</li></ul>' },
 
     { id: 'scheda', title: 'Creare la scheda', sub: 'Giorni, esercizi, serie e tecniche', go: ['#/schede', 'Vai alle Schede'], html: () =>
-      '<h2>La prima scheda</h2><ol><li>In <strong>Schede</strong> tocca <strong>Nuova</strong>.</li><li>Scrivi un nome, per esempio “Push Pull Legs”, e scegli il numero di giorni.</li><li>Tocca <strong>Crea scheda</strong>. Trovi i giorni già pronti: Giorno A, Giorno B e così via. Per rinominarli tocca il nome e scrivi.</li></ol>' +
+      '<p>Hai già un programma scritto da un’IA? Puoi importarlo: vedi ' + to('scheda-ia', 'Importare una scheda dall’IA') + '.</p><h2>La prima scheda</h2><ol><li>In <strong>Schede</strong> tocca <strong>Nuova</strong>.</li><li>Scrivi un nome, per esempio “Push Pull Legs”, e scegli il numero di giorni.</li><li>Tocca <strong>Crea scheda</strong>. Trovi i giorni già pronti: Giorno A, Giorno B e così via. Per rinominarli tocca il nome e scrivi.</li></ol>' +
       '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>Cerca per nome o filtra per gruppo, poi tocca tutti gli esercizi che ti servono: puoi sceglierne più di uno.</li><li>Apri <strong>Impostazioni comuni</strong> per dare a tutti le stesse serie, ripetizioni e recupero.</li><li>Tocca <strong>Aggiungi</strong>.</li></ol>' +
       '<p>Se un esercizio manca, tocca <strong>Crea nuovo</strong>: finisce nell’elenco e nella scheda insieme.</p>' +
       '<h2>Serie, ripetizioni e recupero</h2><p>Ogni esercizio ha i suoi tre campi, che puoi correggere quando vuoi. Le modifiche si salvano da sole.</p>' +
@@ -1345,6 +1372,18 @@ const PalestraView = (() => {
       '<h2>Riordinare e modificare</h2><ul><li>Trascina un esercizio dal nome, oppure toccalo e usa <strong>Sposta su</strong> e <strong>Sposta giù</strong>.</li><li>La X toglie l’esercizio dal giorno. Lo storico non cambia.</li><li>La freccia ' + icon(ICONS.up) + ' accanto al nome del giorno lo sposta prima degli altri.</li><li><strong>Copia scheda</strong> ne crea una uguale da modificare: utile quando cambi programma ma non tutto.</li></ul>' +
       '<h2>Tecniche di intensità</h2><p>Sotto ogni esercizio tocca <strong>+ Tecnica di intensità</strong>.</p>' +
       '<ul><li><strong>Superserie</strong>: abbina due esercizi da alternare senza pausa. Il recupero si imposta sul secondo. In allenamento anche la spunta si mette solo sul secondo e vale per entrambi.</li><li><strong>Drop set</strong>: indichi quante riduzioni fare e di che percentuale.</li><li><strong>Rest-pause</strong>: aggiunge un pulsante per la micro-pausa dentro la serie.</li><li><strong>Personalizzata</strong>: un nome e una nota scelti da te.</li></ul>' },
+
+    { id: 'scheda-ia', title: 'Importare una scheda dall’IA', sub: 'Dalla chat con la tua IA all’app, senza ricopiare', go: ['#/schede', 'Vai alle Schede'], html: () =>
+      '<p>Se prepari il programma con un’IA, come ChatGPT, Claude o Gemini, non devi riscriverlo: l’IA lo compila nel formato di Palestra e tu lo importi.</p>' +
+      '<h2>1. Dai le istruzioni all’IA</h2><ol><li>In <strong>Schede</strong> tocca <strong>Importa una scheda fatta dall’IA</strong>.</li><li>Tocca <strong>Copia istruzioni</strong> e incollale nella chat dove hai preparato la scheda. In alternativa usa <strong>Salva o condividi il file</strong> e allegalo alla chat.</li><li>Se la scheda non c’è ancora, l’IA ti chiede obiettivo e giorni prima di scriverla.</li></ol>' +
+      '<p>Le istruzioni contengono i nomi degli esercizi che hai nell’app in quel momento, compresi quelli creati da te. Copiale di nuovo quando ne aggiungi altri. Schede, storico e dati personali non ci sono.</p>' +
+      '<h2>2. Porta la risposta nell’app</h2><ol><li>Copia tutta la risposta dell’IA: anche se c’è altro testo intorno, l’app trova la scheda.</li><li>Torna nella stessa finestra e incollala nel riquadro, oppure tocca <strong>Scegli un file</strong>.</li><li>Tocca <strong>Controlla la scheda</strong>.</li></ol>' +
+      '<p>Se qualcosa non va, l’app elenca i problemi e non importa nulla. Tocca <strong>Copia gli errori per l’IA</strong>, incollali nella chat e riprova con la risposta corretta.</p>' +
+      '<h2>3. Conferma gli esercizi sconosciuti</h2><p>Gli esercizi con lo stesso nome si collegano da soli. Per ognuno degli altri scegli tu:</p>' +
+      '<ul><li><strong>È “…”</strong>: l’app propone il più simile. Se è lo stesso movimento, abbinalo e ne conservi storico e record.</li><li><strong>Un altro dell’elenco</strong>: lo scegli tu tra tutti gli esercizi.</li><li><strong>Crea nuovo</strong>: finisce nel tuo elenco, nel gruppo indicato.</li><li><strong>Lascia fuori</strong>: la scheda viene importata senza.</li></ul>' +
+      '<p>In <strong>Anteprima</strong> controlli giorni, serie, ripetizioni e recuperi. Poi tocca <strong>Importa scheda</strong>: diventa una scheda nuova, da modificare come le altre. Quelle che hai già non cambiano.</p>' +
+      note('L’app controlla la forma, non la qualità del programma. Volumi, esercizi e recuperi scelti dall’IA valutali tu.') +
+      '<h2>Cosa si può importare</h2><p>Giorni, esercizi, serie, ripetizioni, recuperi, superserie, drop set, rest-pause e una nota per esercizio. Restano fuori i carichi, che l’app ti suggerisce dallo storico, e la progressione su più settimane.</p>' },
 
     { id: 'allenamento', title: 'Allenarsi con la scheda', sub: 'Dall’inizio al salvataggio', go: ['#/', 'Vai ad Allenamento'], html: () =>
       '<h2>Iniziare</h2><p>Nella schermata <strong>Allenamento</strong> hai due strade:</p>' +
@@ -4152,7 +4191,8 @@ function bindActiveSession(el) {
    ============================================================ */
 function renderSchede(el) {
   let html = '<div class="page-head"><div><h1>Schede</h1><p class="sub">Il piano è qui. Il “da lunedì” può aspettare.</p></div>' +
-    '<button class="btn btn-primary btn-sm" id="btn-new-scheda" style="min-height:44px" data-testid="button-new-scheda">' + ICONS.plus + ' Nuova</button></div>';
+    '<button class="btn btn-primary btn-sm" id="btn-new-scheda" style="min-height:44px" data-testid="button-new-scheda">' + ICONS.plus + ' Nuova</button></div>' +
+    '<button class="btn btn-outline btn-block" style="margin-bottom:16px" id="btn-import-scheda" data-testid="button-import-scheda">' + ICONS.download + ' Importa una scheda fatta dall’IA</button>';
 
   if (!db.schede.length) {
     html += '<div class="empty-state">' + ICONS.calendar + '<h3>Nessuna scheda</h3>' +
@@ -4186,9 +4226,459 @@ function renderSchede(el) {
       nav('#/scheda/' + scheda.id);
     });
   });
+  el.querySelector('#btn-import-scheda').addEventListener('click', () => PalestraPlanImport.open());
   const b1 = el.querySelector('#btn-new-scheda'); if (b1) bindNew(b1);
   const b2 = el.querySelector('#btn-new-scheda-2'); if (b2) bindNew(b2);
 }
+
+/* Schede compilate da un'altra IA: istruzioni da darle, controllo del testo e anteprima.
+   Il formato è descritto una volta sola, in kitText(): se cambia, aggiorna anche check(). */
+const PalestraPlanImport = (() => {
+  'use strict';
+  const FORMAT = 'palestra-scheda', VERSION = 1;
+  const MAX_DAYS = 14, MAX_ITEMS = 40, MAX_NOTE = 240;
+  const DAY_FIELDS = ['nome', 'esercizi'];
+  const ITEM_FIELDS = ['nome', 'gruppo', 'serie', 'ripetizioni', 'recupero', 'a_tempo', 'superserie', 'tecnica', 'nota'];
+  const EXAMPLE = {
+    formato: FORMAT, versione: VERSION, nome: 'Forza e ipertrofia',
+    giorni: [
+      { nome: 'Giorno A - Petto e tricipiti', esercizi: [
+        { nome: 'Panca piana bilanciere', gruppo: 'Petto', serie: 4, ripetizioni: '6-8', recupero: 150, nota: 'Scendi in 3 secondi' },
+        { nome: 'Croci ai cavi', gruppo: 'Petto', serie: 3, ripetizioni: '12', recupero: 60, tecnica: { tipo: 'drop set', riduzioni: 2, percentuale: 20 } },
+        { nome: 'French press', gruppo: 'Tricipiti', serie: 3, ripetizioni: '10-12', superserie: '1' },
+        { nome: 'Push down ai cavi', gruppo: 'Tricipiti', serie: 3, ripetizioni: '12-15', recupero: 90, superserie: '1' }
+      ] },
+      { nome: 'Giorno B - Gambe e addome', esercizi: [
+        { nome: 'Leg press', gruppo: 'Gambe', serie: 4, ripetizioni: '10', recupero: 120, tecnica: { tipo: 'rest-pause', secondi: 20 } },
+        { nome: 'Plank', gruppo: 'Addome', serie: 3, ripetizioni: '45', recupero: 60, a_tempo: true },
+        { nome: 'Cyclette', gruppo: 'Cardio', serie: 1, ripetizioni: '15 min' }
+      ] }
+    ]
+  };
+
+  /* ---------- Istruzioni per l'IA ---------- */
+  function kitText() {
+    const groups = Object.create(null);
+    db.exercises.filter((ex) => !ex.archived).forEach((ex) => { (groups[ex.group] = groups[ex.group] || []).push(ex); });
+    const names = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'it'));
+    const timed = db.exercises.filter((ex) => !ex.archived && isTimed(ex.id)).map((ex) => ex.name);
+    return [
+      'ISTRUZIONI PER L’IA: SCHEDA DI ALLENAMENTO PER L’APP PALESTRA',
+      '',
+      'Devi scrivere una scheda di allenamento nel formato JSON descritto qui sotto, che verrà importato in un’app.',
+      'Se in questa conversazione c’è già una scheda, converti quella senza cambiarne il contenuto. Se non c’è, chiedimi prima obiettivo, giorni a settimana, esperienza, attrezzatura ed eventuali limitazioni fisiche; scrivi il JSON quando la scheda è decisa.',
+      '',
+      'REGOLE',
+      '1. Rispondi con un solo blocco di codice JSON completo, senza commenti e senza puntini al posto delle parti mancanti.',
+      '2. Usa solo i campi elencati. Non aggiungerne altri: i carichi, per esempio, li gestisce l’app.',
+      '3. Per i nomi degli esercizi copia esattamente quelli dell’ELENCO ESERCIZI in fondo, lettera per lettera. Così l’app li collega allo storico.',
+      '4. Se un esercizio non è nell’elenco, usa il più simile solo se è davvero lo stesso movimento. Altrimenti scrivi un nome nuovo, chiaro e in italiano.',
+      '5. In un giorno ogni esercizio può comparire una volta sola. Se cambiano le serie (per esempio una pesante e tre leggere), usa una riga sola e spiegalo in "nota".',
+      '6. Una sola scheda per volta, senza progressione su più settimane. Non inserire i giorni di riposo.',
+      '',
+      'CAMPI DELLA SCHEDA',
+      '- "formato": sempre "' + FORMAT + '".',
+      '- "versione": sempre ' + VERSION + '.',
+      '- "nome": nome della scheda.',
+      '- "giorni": elenco dei giorni, da 1 a ' + MAX_DAYS + '. Ogni giorno ha "nome" ed "esercizi", nell’ordine in cui si fanno.',
+      '',
+      'CAMPI DI OGNI ESERCIZIO',
+      '- "nome" (obbligatorio): nome dell’esercizio.',
+      '- "gruppo" (obbligatorio): gruppo muscolare. Usa uno di questi: ' + names.join(', ') + '.',
+      '- "serie" (obbligatorio): numero intero da 1 a 50.',
+      '- "ripetizioni" (obbligatorio): testo breve, come "10", "8-10" o "max". Per gli esercizi a tempo scrivi i secondi, come "45". Per il cardio scrivi la durata, come "15 min".',
+      '- "recupero" (facoltativo): secondi di pausa tra le serie, numero intero da 0 a 3600. Niente intervalli.',
+      '- "a_tempo" (facoltativo): true se l’esercizio si misura in secondi invece che in ripetizioni. Non usarlo per il cardio.',
+      '- "superserie" (facoltativo): scrivi la stessa sigla, per esempio "1", su due esercizi consecutivi da alternare senza pausa. Sono sempre due: triserie e circuiti non sono previsti. Il recupero va sul secondo.',
+      '- "tecnica" (facoltativo, non insieme a "superserie"): una di queste tre forme:',
+      '    { "tipo": "drop set", "riduzioni": 2, "percentuale": 20 }',
+      '    { "tipo": "rest-pause", "secondi": 20 }',
+      '    { "tipo": "personalizzata", "nome": "Isometria" }',
+      '- "nota" (facoltativo): indicazione breve sull’esecuzione, massimo ' + MAX_NOTE + ' caratteri.',
+      '',
+      'ESEMPIO COMPILATO (serve solo a mostrare il formato, non copiarne il contenuto)',
+      JSON.stringify(EXAMPLE, null, 2),
+      '',
+      'ELENCO ESERCIZI',
+      ...names.map((name) => name + ':\n' + groups[name].map((ex) => '- ' + ex.name).join('\n')),
+      ...(timed.length ? ['', 'Nell’app questi si misurano già in secondi: ' + timed.join(', ') + '.'] : []),
+      ''
+    ].join('\n');
+  }
+  const kitFile = () => new File([kitText()], 'istruzioni-scheda-palestra.txt', { type: 'text/plain' });
+
+  /* ---------- Lettura del testo ---------- */
+  function readJSON(raw) {
+    const text = String(raw).replace(/^\uFEFF/, '').trim();
+    const fenced = /```[a-z]*\s*([\s\S]*?)```/i.exec(text);
+    const from = text.indexOf('{'), to = text.lastIndexOf('}');
+    const candidates = [text, fenced?.[1], from >= 0 && to > from ? text.slice(from, to + 1) : null].filter(Boolean);
+    // Prima il testo com'è; poi gli errori tipici della copia da una chat.
+    const repair = (value) => value.replace(/[“”„]/g, '"').replace(/\u00a0/g, ' ').replace(/,(\s*[}\]])/g, '$1');
+    for (const value of [...candidates, ...candidates.map(repair)]) {
+      try { return JSON.parse(value); } catch (_) { /* prova il prossimo */ }
+    }
+    const count = (pattern) => (text.match(pattern) || []).length;
+    if (from < 0) throw new Error('Nel testo non c’è una scheda in formato JSON. Copia tutta la risposta dell’IA, compreso il blocco che inizia con una parentesi graffa.');
+    if (count(/[{[]/g) > count(/[}\]]/g)) throw new Error('Il testo sembra interrotto prima della fine. Copia di nuovo tutta la risposta, oppure chiedi all’IA di riscriverla completa.');
+    throw new Error('Il JSON contiene un errore di scrittura e non si può leggere. Chiedi all’IA di riscriverlo completo e valido.');
+  }
+
+  const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
+  const isText = (value) => typeof value === 'string' && value.trim().length > 0;
+  const clean = (value) => value.trim().replace(/\s+/g, ' ');
+  const whole = (value) => (typeof value === 'number' ? value : /^\d+$/.test(String(value ?? '').trim()) ? Number(value) : NaN);
+  const key = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/°/g, ' gradi ').replace(/[^a-z0-9]+/g, ' ').trim() || name.trim().toLowerCase();
+
+  function seconds(value) {
+    if (value == null || value === '') return '';
+    const match = /^(\d+)\s*(s|sec|secondi|"|m|min|minuti|')?\.?$/i.exec(String(value).trim());
+    const n = match ? Number(match[1]) * (/^(m|')/i.test(match[2] || '') ? 60 : 1) : NaN;
+    return n >= 0 && n <= 3600 ? (n ? String(n) : '') : null;
+  }
+  function technique(value, fail) {
+    if (!isObject(value) || !isText(value.tipo)) { fail('«tecnica» deve indicare il «tipo»: drop set, rest-pause o personalizzata.'); return null; }
+    const type = value.tipo.toLowerCase().replace(/[^a-z]/g, '');
+    if (type === 'dropset') {
+      const drops = whole(value.riduzioni ?? 1), percent = Number(value.percentuale ?? 20);
+      if (!Number.isInteger(drops) || drops < 1 || drops > 10) fail('nel drop set «riduzioni» deve essere un numero intero da 1 a 10.');
+      else if (!(percent > 0 && percent < 100)) fail('nel drop set «percentuale» deve essere maggiore di 0 e minore di 100.');
+      else return { type: 'dropset', drops, percent };
+      return null;
+    }
+    if (type === 'restpause') {
+      const pause = whole(value.secondi ?? 20);
+      if (Number.isInteger(pause) && pause >= 1 && pause <= 600) return { type: 'restpause', seconds: pause };
+      fail('nel rest-pause «secondi» deve essere un numero intero da 1 a 600.');
+      return null;
+    }
+    if (type === 'personalizzata') {
+      if (isText(value.nome) && clean(value.nome).length <= 80) return { type: 'custom', name: clean(value.nome) };
+      fail('la tecnica personalizzata deve avere un «nome» di massimo 80 caratteri.');
+      return null;
+    }
+    fail('la tecnica «' + clean(value.tipo).slice(0, 40) + '» non esiste nell’app. Usa drop set, rest-pause o personalizzata.');
+    return null;
+  }
+
+  /* Controlla tutto e raccoglie ogni errore: l'IA li può correggere in un colpo solo. */
+  function check(input) {
+    const errors = [], warnings = [], ignored = new Set();
+    const result = (plan) => ({ plan, errors, warnings });
+    let source = Array.isArray(input) && input.length === 1 ? input[0] : input;
+    if (Array.isArray(source)) { errors.push('Il testo contiene più elementi. Serve una scheda per volta, con i campi «nome» e «giorni».'); return result(null); }
+    if (!isObject(source)) { errors.push('Il testo non contiene una scheda.'); return result(null); }
+    if (source._backup || source.format === 'palestra-backup' || Array.isArray(source.sessions)) {
+      errors.push('Questo è un backup, non una scheda. Importalo dal Profilo, con “Importa backup”.');
+      return result(null);
+    }
+    if (source.formato != null && source.formato !== FORMAT) errors.push('«formato» deve essere "' + FORMAT + '".');
+    if (Number(source.versione ?? VERSION) > VERSION) errors.push('Questa scheda usa una versione del formato più recente. Aggiorna l’app e riprova.');
+    if (!Array.isArray(source.giorni) || !source.giorni.length) { errors.push('Manca «giorni», l’elenco dei giorni della scheda.'); return result(null); }
+    if (source.giorni.length > MAX_DAYS) { errors.push('I giorni sono ' + source.giorni.length + ': il massimo è ' + MAX_DAYS + '.'); return result(null); }
+    if (!isText(source.nome)) warnings.push('La scheda non ha un nome: si chiamerà “Scheda importata”.');
+    const extra = (object, allowed) => Object.keys(object).forEach((field) => { if (!allowed.includes(field)) ignored.add(field.slice(0, 30)); });
+    extra(source, ['formato', 'versione', 'nome', 'giorni']);
+    const plan = { name: isText(source.nome) ? clean(source.nome).slice(0, 140) : 'Scheda importata', days: [] };
+
+    source.giorni.forEach((day, d) => {
+      const fallback = 'Giorno ' + String.fromCharCode(65 + d);
+      if (!isObject(day)) { errors.push('Giorno ' + (d + 1) + ': non è scritto nel formato previsto.'); return; }
+      const name = isText(day.nome) ? clean(day.nome).slice(0, 80) : fallback;
+      extra(day, DAY_FIELDS);
+      if (!Array.isArray(day.esercizi)) { errors.push(name + ': manca «esercizi», l’elenco degli esercizi.'); return; }
+      if (!day.esercizi.length) { warnings.push(name + ' non ha esercizi: resta fuori.'); return; }
+      if (day.esercizi.length > MAX_ITEMS) { errors.push(name + ': ci sono ' + day.esercizi.length + ' esercizi, il massimo è ' + MAX_ITEMS + '.'); return; }
+      const seen = new Set(), items = [];
+      day.esercizi.forEach((entry, i) => {
+        const label = name + ', esercizio ' + (i + 1) + (isObject(entry) && isText(entry.nome) ? ' («' + clean(entry.nome).slice(0, 60) + '»)' : '');
+        const fail = (message) => errors.push(label + ': ' + message);
+        if (!isObject(entry)) { fail('non è scritto nel formato previsto.'); return; }
+        extra(entry, ITEM_FIELDS);
+        if (!isText(entry.nome)) { fail('manca «nome».'); return; }
+        const item = { name: clean(entry.nome), group: isText(entry.gruppo) ? clean(entry.gruppo).slice(0, 80) : '', timed: entry.a_tempo === true, intensity: null, link: '' };
+        item.key = key(item.name);
+        if (item.name.length > 160) fail('«nome» supera i 160 caratteri.');
+        if (seen.has(item.key)) fail('compare due volte nello stesso giorno. Uniscilo in una riga sola.');
+        seen.add(item.key);
+        const series = whole(entry.serie);
+        if (Number.isInteger(series) && series >= 1 && series <= 50) item.series = String(series);
+        else fail(entry.serie == null ? 'manca «serie».' : '«serie» deve essere un numero intero da 1 a 50.');
+        const reps = ['string', 'number'].includes(typeof entry.ripetizioni) ? clean(String(entry.ripetizioni)) : '';
+        if (!reps) fail('manca «ripetizioni», per esempio "8-10".');
+        else if (reps.length > 40) fail('«ripetizioni» supera i 40 caratteri. Sposta le spiegazioni in «nota».');
+        item.reps = reps;
+        if (/^\d+\s*(s|sec|secondi|")\.?$/i.test(reps)) { item.timed = true; item.reps = String(parseInt(reps, 10)); }
+        item.rest = seconds(entry.recupero);
+        if (item.rest === null) fail('«recupero» deve essere un numero intero di secondi, da 0 a 3600.');
+        const paired = entry.superserie != null && entry.superserie !== '' && entry.superserie !== false;
+        if (paired && !['string', 'number'].includes(typeof entry.superserie)) fail('«superserie» deve essere una sigla, per esempio "1".');
+        else if (paired) item.link = String(entry.superserie).trim();
+        if (entry.tecnica != null && entry.tecnica !== '') {
+          if (paired) fail('ha sia «superserie» sia «tecnica»: l’app ne accetta una sola.');
+          else item.intensity = technique(entry.tecnica, fail);
+        }
+        if (entry.nota != null && entry.nota !== '') {
+          if (typeof entry.nota !== 'string') fail('«nota» deve essere un testo.');
+          else {
+            item.note = entry.nota.trim();
+            if (item.note.length > MAX_NOTE) { item.note = item.note.slice(0, MAX_NOTE - 1) + '…'; warnings.push(label + ': la nota è troppo lunga ed è stata accorciata.'); }
+          }
+        }
+        item.at = i;
+        items.push(item);
+      });
+      [...new Set(items.map((item) => item.link).filter(Boolean))].forEach((link) => {
+        const members = items.filter((item) => item.link === link);
+        if (members.length !== 2 || members[1].at !== members[0].at + 1) {
+          errors.push(name + ', superserie «' + link.slice(0, 20) + '»: ' + (members.length === 2 ? 'i due esercizi devono essere uno dopo l’altro.' :
+            'comprende ' + members.length + (members.length === 1 ? ' esercizio' : ' esercizi') + ', ma devono essere due.'));
+        }
+      });
+      plan.days.push({ name, items });
+    });
+    if (!plan.days.length && !errors.length) errors.push('Nessun giorno contiene esercizi.');
+    if (ignored.size) warnings.push('Informazioni che l’app non gestisce, ignorate: ' + [...ignored].slice(0, 8).join(', ') + '.');
+    return result(errors.length ? null : plan);
+  }
+
+  /* ---------- Corrispondenza dei nomi ---------- */
+  const SMALL_WORDS = new Set(['a', 'ad', 'ai', 'al', 'alla', 'alle', 'con', 'da', 'di', 'e', 'il', 'in', 'la', 'per', 'su', 'sul', 'sulla']);
+  // Parole che indicano movimenti diversi: "panca piana" non va mai proposta per "panca inclinata".
+  const OPPOSITES = [['pian', 'inclinat', 'declinat'], ['bilancier', 'manubr', 'cavi', 'multipower'], ['alto', 'basso'], ['piedi', 'sedut'], ['frontal', 'lateral']];
+  const roots = (name) => [...new Set(key(name).split(' ').filter((word) => !SMALL_WORDS.has(word)).map((word) => (word.length > 4 ? word.replace(/[aeio]+$/, '') : word)))];
+  function likeness(a, b) {
+    const x = roots(a), y = roots(b);
+    const variant = (words, family) => family.filter((root) => words.some((word) => word.startsWith(root)));
+    if (OPPOSITES.some((family) => { const p = variant(x, family), q = variant(y, family); return p.length && q.length && !p.some((root) => q.includes(root)); })) return 0;
+    return x.length && y.length ? 2 * x.filter((word) => y.includes(word)).length / (x.length + y.length) : 0;
+  }
+  const sameName = (name) => {
+    const found = db.exercises.filter((ex) => key(ex.name) === key(name));
+    return found.find((ex) => ex.name === name && !ex.archived) || found.find((ex) => !ex.archived) || found[0] || null;
+  };
+  const groupNames = () => [...new Set(db.exercises.map((ex) => ex.group))].sort((a, b) => a.localeCompare(b, 'it'));
+
+  function resolve(plan) {
+    const rows = new Map();
+    plan.days.forEach((day) => day.items.forEach((item) => {
+      let row = rows.get(item.key);
+      if (!row) {
+        const match = sameName(item.name);
+        row = { key: item.key, name: item.name, group: '', timed: false, known: !!match, choice: match ? match.id : '', days: [] };
+        rows.set(item.key, row);
+      }
+      if (!row.group && item.group) row.group = groupNames().find((name) => key(name) === key(item.group)) || item.group;
+      row.timed = row.timed || item.timed;
+      row.days.push(day.name);
+    }));
+    return rows;
+  }
+  /* Nomi diversi abbinati allo stesso esercizio nello stesso giorno: l'app non può distinguerli. */
+  function clash(state, row, choice) {
+    if (!choice || choice === 'new' || choice === 'skip') return '';
+    const day = state.plan.days.find((entry) => entry.items.some((item) => item.key === row.key) &&
+      entry.items.some((item) => item.key !== row.key && state.rows.get(item.key).choice === choice));
+    return day ? day.name : '';
+  }
+  function suggestion(state, row) {
+    let best = null, score = 0.5;
+    db.exercises.forEach((ex) => {
+      if (ex.archived) return;
+      const value = likeness(row.name, ex.name) + (ex.group === row.group ? 0.05 : 0);
+      if (value >= score && (!best || value > score)) { best = ex; score = value; }
+    });
+    // Se il più simile è già occupato in quel giorno, proporre il secondo sarebbe fuorviante.
+    return best && !clash(state, row, best.id) ? best : null;
+  }
+
+  /* ---------- Finestre ---------- */
+  async function copy(text, done) {
+    try { await navigator.clipboard.writeText(text); toast(done); return; } catch (_) { /* prova il metodo precedente */ }
+    const area = document.createElement('textarea');
+    area.value = text; area.readOnly = true; area.style.cssText = 'position:absolute;opacity:0;top:0;font-size:16px';
+    (document.querySelector('.sheet') || document.body).appendChild(area);
+    area.select(); area.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { /* non disponibile */ }
+    area.remove();
+    toast(ok ? done : 'Copia non riuscita: usa il file');
+  }
+
+  function open(text = '') {
+    const ov = openSheet('Importa una scheda',
+      '<section class="plan-step"><h3>1. Dai le istruzioni alla tua IA</h3>' +
+      '<p class="local-copy">Contengono il formato, un esempio e i nomi dei tuoi ' + db.exercises.filter((ex) => !ex.archived).length + ' esercizi. Incollale nella chat dove hai preparato la scheda, oppure allega il file.</p>' +
+      '<div class="local-actions"><button class="btn btn-outline" data-kit-copy data-testid="button-kit-copy">Copia istruzioni</button>' +
+      '<button class="btn btn-outline" data-kit-file data-testid="button-kit-file">' + ICONS.upload + ' Salva o condividi il file</button></div></section>' +
+      '<section class="plan-step"><h3>2. Porta qui la sua risposta</h3>' +
+      '<label class="field"><span class="sr-only">Risposta dell’IA</span><textarea class="input local-text plan-paste" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Incolla qui tutta la risposta" data-testid="input-plan-text"></textarea></label>' +
+      '<div class="local-actions"><button class="btn btn-outline" data-plan-file data-testid="button-plan-file">' + ICONS.download + ' Scegli un file</button></div>' +
+      '<input type="file" accept=".json,.txt,.md,application/json,text/plain" aria-label="Scegli il file della scheda" data-testid="input-plan-file" hidden>' +
+      '<div data-plan-errors role="alert"></div></section>',
+      '<button class="btn btn-primary btn-block" data-plan-check data-testid="button-plan-check">Controlla la scheda</button>');
+    const area = ov.querySelector('textarea'), file = ov.querySelector('input[type="file"]'), box = ov.querySelector('[data-plan-errors]');
+    area.value = text;
+    area.addEventListener('input', () => { box.innerHTML = ''; });
+    function showErrors(errors, fixable) {
+      const more = errors.length - 8;
+      box.innerHTML = '<div class="plan-errors" data-testid="plan-errors"><strong>' + (errors.length === 1 ? 'C’è un problema da correggere' : 'Ci sono ' + errors.length + ' problemi da correggere') + '</strong><ul class="merge-list">' +
+        errors.slice(0, 8).map((error) => '<li>' + esc(error) + '</li>').join('') + (more > 0 ? '<li>e altri ' + more + '</li>' : '') + '</ul>' +
+        '<p>Non ho importato nulla.' + (fixable ? ' Copia gli errori e incollali alla tua IA: li correggerà lei.</p><button class="btn btn-outline btn-block" data-errors-copy data-testid="button-errors-copy">Copia gli errori per l’IA</button>' : '</p>') + '</div>';
+      box.querySelector('[data-errors-copy]')?.addEventListener('click', () => copy(
+        'L’app Palestra non ha potuto importare la scheda. Correggi questi errori e riscrivi il JSON completo, seguendo le istruzioni che ti ho dato:\n' + errors.map((error) => '- ' + error).join('\n'), 'Errori copiati'));
+      box.scrollIntoView({ block: 'nearest' });
+    }
+    function run() {
+      if (!area.value.trim()) { showErrors(['Incolla la risposta dell’IA oppure scegli un file.'], false); return; }
+      let outcome;
+      try { outcome = check(readJSON(area.value)); } catch (error) { showErrors([error.message], true); return; }
+      if (!outcome.plan) { showErrors(outcome.errors, !/backup/.test(outcome.errors[0])); return; }
+      review({ plan: outcome.plan, warnings: outcome.warnings, rows: resolve(outcome.plan), text: area.value });
+    }
+    ov.querySelector('[data-kit-copy]').onclick = () => copy(kitText(), 'Istruzioni copiate: incollale alla tua IA');
+    ov.querySelector('[data-kit-file]').onclick = () => PalestraBackup.shareFile(kitFile());
+    ov.querySelector('[data-plan-file]').onclick = () => file.click();
+    ov.querySelector('[data-plan-check]').onclick = run;
+    file.addEventListener('change', async () => {
+      const chosen = file.files?.[0];
+      if (!chosen) return;
+      try {
+        if (chosen.size > 1024 * 1024) throw new Error('Il file supera 1 MB: non sembra una scheda.');
+        area.value = await chosen.text();
+        if (ov.isConnected) run();
+      } catch (error) { showErrors([error.message || 'Il file non si può leggere.'], false); }
+      finally { file.value = ''; }
+    });
+  }
+
+  const itemText = (item) => item.series + ' × ' + item.reps + (item.rest ? ' · ' + item.rest + ' s' : '');
+  function rowHTML(state, row, index) {
+    const near = suggestion(state, row);
+    const chosen = exById(row.choice);
+    const press = (value, label, id) => '<button class="btn btn-outline" data-row="' + index + '" data-choice="' + esc(value) + '" aria-pressed="' + (row.choice === value) + '" data-testid="' + id + '-' + index + '">' + label + '</button>';
+    const groups = groupNames();
+    let html = '<div class="plan-unknown" data-testid="plan-unknown-' + index + '"><h4>' + esc(row.name) + '</h4><p class="meta">' + esc([...new Set(row.days)].join(', ')) + '</p>' +
+      '<div class="plan-choices">' + (near ? press(near.id, 'È “' + esc(near.name) + '”', 'choice-near') : '') + press('new', 'Crea nuovo', 'choice-new') + press('skip', 'Lascia fuori', 'choice-skip') + '</div>' +
+      '<select class="select" data-other="' + index + '" aria-label="Abbina ' + esc(row.name) + ' a un altro esercizio" data-testid="select-other-' + index + '"><option value="">' + (near ? 'Oppure un altro dell’elenco…' : 'È uno dell’elenco…') + '</option>' +
+      groups.map((group) => '<optgroup label="' + esc(group) + '">' + db.exercises.filter((ex) => ex.group === group && !ex.archived).sort((a, b) => a.name.localeCompare(b.name, 'it'))
+        .map((ex) => '<option value="' + esc(ex.id) + '"' + (chosen?.id === ex.id && near?.id !== ex.id ? ' selected' : '') + '>' + esc(ex.name) + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    if (row.choice === 'new') {
+      const list = row.group && !groups.includes(row.group) ? [row.group, ...groups] : groups;
+      html += '<label class="field plan-group"><span>Gruppo muscolare</span><select class="select" data-group="' + index + '" data-testid="select-group-' + index + '">' + (row.group ? '' : '<option value="">Scegli il gruppo…</option>') +
+        list.map((group) => '<option value="' + esc(group) + '"' + (group === row.group ? ' selected' : '') + '>' + esc(group) + (groups.includes(group) ? '' : ' (nuovo)') + '</option>').join('') + '</select></label>';
+    }
+    const day = clash(state, row, row.choice);
+    if (day) html += '<p class="local-error plan-row-error">In ' + esc(day) + ' “' + esc(chosen.name) + '” c’è già. Scegli un’altra soluzione.</p>';
+    return html + '</div>';
+  }
+  const settled = (state, row) => !!row.choice && !(row.choice === 'new' && !row.group) && !clash(state, row, row.choice);
+
+  function review(state) {
+    const unknown = [...state.rows.values()].filter((row) => !row.known);
+    const knownCount = state.rows.size - unknown.length;
+    const ov = openSheet('Controlla la scheda', '<div data-review></div>',
+      '<button class="btn btn-ghost" data-review-back data-testid="button-review-back">Indietro</button>' +
+      '<button class="btn btn-primary" data-review-save data-testid="button-review-save"></button>');
+    const root = ov.querySelector('[data-review]'), body = ov.querySelector('.sheet-body'), save = ov.querySelector('[data-review-save]');
+    const opened = new Set();
+    function mismatches() {
+      return [...state.rows.values()].filter((row) => row.timed && exById(row.choice) && !isTimed(row.choice) && !isCardio(row.choice)).map((row) => exById(row.choice).name);
+    }
+    function draw() {
+      const top = body.scrollTop, focus = root.contains(document.activeElement) ? document.activeElement.dataset.testid : null;
+      const missing = unknown.filter((row) => !settled(state, row)).length;
+      const warnings = [...state.warnings];
+      const reps = mismatches();
+      if (reps.length) warnings.push('La scheda indica i secondi, ma nell’app si contano le ripetizioni: ' + reps.join(', ') + '. Puoi cambiarlo in Esercizi, con il cronometro.');
+      root.innerHTML = '<h3 class="plan-title">' + esc(state.plan.name) + '</h3><p class="meta" data-testid="plan-review-summary">' + state.plan.days.length + (state.plan.days.length === 1 ? ' giorno' : ' giorni') + ' · ' +
+        (knownCount === 1 ? '1 esercizio riconosciuto' : knownCount + ' esercizi riconosciuti') + (unknown.length ? ' · ' + unknown.length + ' da confermare' : '') + '</p>' +
+        (unknown.length ? '<section class="plan-step"><h3>Questi non sono nel tuo elenco</h3><p class="local-copy">Se un esercizio c’è già con un altro nome, abbinalo: così ne conservi storico e record.</p>' +
+          unknown.map((row, index) => rowHTML(state, row, index)).join('') +
+          (unknown.filter((row) => !row.choice).length > 1 ? '<button class="btn btn-ghost btn-block" data-new-rest data-testid="button-new-rest">Crea nuovi tutti i rimanenti</button>' : '') + '</section>' : '') +
+        (warnings.length ? '<section class="plan-step" data-testid="plan-warnings"><h3>Da sapere</h3><ul class="merge-list">' + warnings.map((warning) => '<li>' + esc(warning) + '</li>').join('') + '</ul></section>' : '') +
+        '<section class="plan-step"><h3>Anteprima</h3>' + state.plan.days.map((day, index) =>
+          '<details class="plan-day" data-day-index="' + index + '"' + (opened.has(index) ? ' open' : '') + '><summary data-testid="plan-day-' + index + '">' + esc(day.name) + ' <small>' + day.items.length + (day.items.length === 1 ? ' esercizio' : ' esercizi') + '</small></summary><ul>' +
+          day.items.map((item) => {
+            const row = state.rows.get(item.key), ex = exById(row.choice);
+            return '<li' + (row.choice === 'skip' ? ' class="plan-skipped"' : '') + '><span>' + esc(ex ? ex.name : row.name) + (item.link ? ' <small>superserie</small>' : '') + (!row.known && !row.choice ? ' <small>da confermare</small>' : '') + '</span><span>' + (row.choice === 'skip' ? 'fuori' : esc(itemText(item))) + '</span></li>';
+          }).join('') + '</ul></details>').join('') + '</section>' +
+        '<p class="backup-caption">Diventa una scheda nuova. Le schede che hai già non cambiano.</p>';
+      save.disabled = missing > 0;
+      save.textContent = missing ? missing + ' da confermare' : 'Importa scheda';
+      body.scrollTop = top;
+      if (focus) root.querySelector('[data-testid="' + focus + '"]')?.focus({ preventScroll: true });
+    }
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (button?.dataset.choice) { const row = unknown[button.dataset.row]; row.choice = row.choice === button.dataset.choice ? '' : button.dataset.choice; draw(); }
+      if (button && 'newRest' in button.dataset) { unknown.forEach((row) => { if (!row.choice) row.choice = 'new'; }); draw(); }
+    });
+    root.addEventListener('change', (event) => {
+      const select = event.target;
+      if (select.dataset.other) { unknown[select.dataset.other].choice = select.value; draw(); }
+      if (select.dataset.group) { unknown[select.dataset.group].group = select.value; draw(); }
+    });
+    root.addEventListener('toggle', (event) => {
+      const index = Number(event.target.dataset.dayIndex);
+      if (event.target.open) opened.add(index); else opened.delete(index);
+    }, true);
+    ov.querySelector('[data-review-back]').onclick = () => open(state.text);
+    save.onclick = () => {
+      if (save.disabled) return;
+      if (!state.plan.days.some((day) => day.items.some((item) => state.rows.get(item.key).choice !== 'skip'))) { toast('Hai lasciato fuori tutti gli esercizi'); return; }
+      save.disabled = true;
+      const scheda = store(state);
+      closeSheet(); nav('#/scheda/' + scheda.id); toast('Scheda importata');
+    };
+    draw();
+  }
+
+  /* Solo aggiunte: nessuna scheda esistente viene toccata. */
+  function store(state) {
+    const ids = new Map();
+    state.rows.forEach((row) => {
+      if (row.choice === 'skip') return;
+      if (row.choice !== 'new') {
+        const ex = exById(row.choice);
+        if (ex.archived) delete ex.archived;
+        ids.set(row.key, ex.id);
+        return;
+      }
+      const ex = { id: uid(), name: row.name, group: row.group, custom: true };
+      if (row.timed && row.group !== 'Cardio') ex.timed = true;
+      db.exercises.push(ex);
+      ids.set(row.key, ex.id);
+    });
+    // Il nome resta unico: lo storico più vecchio riconosce le schede dal nome.
+    const used = new Set(db.schede.map((plan) => plan.name.trim().toLocaleLowerCase('it')));
+    let name = state.plan.name;
+    for (let n = 2; used.has(name.toLocaleLowerCase('it')); n++) name = state.plan.name + ' (' + n + ')';
+    const scheda = { id: uid(), name, days: [] };
+    state.plan.days.forEach((day) => {
+      const kept = day.items.filter((item) => ids.has(item.key));
+      if (!kept.length) return;
+      const links = new Map();
+      scheda.days.push({ id: uid(), name: day.name, items: kept.map((item) => {
+        const entry = { id: uid(), exId: ids.get(item.key), series: item.series, reps: item.reps, recupero: item.rest };
+        let intensity = item.intensity ? { ...item.intensity } : null;
+        // Se il compagno è rimasto fuori, l'esercizio resta da solo.
+        if (item.link && kept.filter((other) => other.link === item.link).length === 2) {
+          if (!links.has(item.link)) links.set(item.link, uid());
+          intensity = { type: 'superset', groupId: links.get(item.link) };
+        }
+        if (item.note) intensity = { ...(intensity || { type: 'custom', name: 'Indicazioni' }), notes: item.note };
+        if (intensity) entry.intensity = intensity;
+        return entry;
+      }) });
+    });
+    db.schede.push(scheda);
+    saveDB();
+    return scheda;
+  }
+  return { open, kitText, check, readJSON };
+})();
 
 /* Duplica la struttura della scheda, non gli allenamenti né il database esercizi. */
 function openCopyScheda(source) {

@@ -11,3 +11,4 @@ Per installarla e portare i dati dalla versione precedente: [guida](https://snow
 3. Scrivi le novità in `NOTES`, dentro `sw.js`: compaiono nell'avviso di aggiornamento.
 4. Se aggiungi un file che serve senza rete, inseriscilo in `FILES`, dentro `sw.js`.
 5. Se cambia una funzione, aggiorna il suo capitolo della guida all’uso (`PalestraGuide`, dentro `index.html`).
+6. Se cambi il formato delle schede da importare (`PalestraPlanImport`), aggiorna insieme le istruzioni per l’IA (`kitText`) e il controllo (`check`).
