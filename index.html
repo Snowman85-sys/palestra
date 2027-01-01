@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.25">
+<meta name="palestra-edition" content="online-1.27">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1338,7 +1338,7 @@ const PalestraView = (() => {
 
     { id: 'scheda', title: 'Creare la scheda', sub: 'Giorni, esercizi, serie e tecniche', go: ['#/schede', 'Vai alle Schede'], html: () =>
       '<h2>La prima scheda</h2><ol><li>In <strong>Schede</strong> tocca <strong>Nuova</strong>.</li><li>Scrivi un nome, per esempio “Push Pull Legs”, e scegli il numero di giorni.</li><li>Tocca <strong>Crea scheda</strong>. Trovi i giorni già pronti: Giorno A, Giorno B e così via. Per rinominarli tocca il nome e scrivi.</li></ol>' +
-      '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>Cerca per nome o filtra per gruppo, poi tocca tutti gli esercizi che ti servono: puoi sceglierne più di uno.</li><li>Apri <strong>Impostazioni comuni</strong> per dare a tutti le stesse serie, ripetizioni e recupero.</li><li>Tocca <strong>Aggiungi</strong>.</li></ol>' +
+      '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>Cerca per nome o filtra per gruppo. Bastano alcune parole, in qualsiasi ordine: “panca manubri” trova tutte le panche con manubri. Poi tocca tutti gli esercizi che ti servono: puoi sceglierne più di uno.</li><li>Apri <strong>Impostazioni comuni</strong> per dare a tutti le stesse serie, ripetizioni e recupero.</li><li>Tocca <strong>Aggiungi</strong>.</li></ol>' +
       '<p>Se un esercizio manca, tocca <strong>Crea nuovo</strong>: finisce nell’elenco e nella scheda insieme.</p>' +
       '<h2>Serie, ripetizioni e recupero</h2><p>Ogni esercizio ha i suoi tre campi, che puoi correggere quando vuoi. Le modifiche si salvano da sole.</p>' +
       '<ul><li><strong>Rip</strong>: scrivi un numero (10) o un intervallo (8-10). Con altri testi, come “max”, l’app non può suggerirti i carichi.</li><li><strong>Recupero (s)</strong>: i secondi di pausa tra le serie. Se lo lasci vuoto, durante l’allenamento non avrai il timer.</li></ul>' +
@@ -1476,35 +1476,175 @@ const PalestraView = (() => {
 /* ============================================================
    DATABASE ESERCIZI PREDEFINITO
    ============================================================ */
-const BUILTIN_EXERCISES = [
-  { g: 'Petto', n: 'Panca piana bilanciere' }, { g: 'Petto', n: 'Panca inclinata manubri' },
-  { g: 'Petto', n: 'Panca declinata bilanciere' }, { g: 'Petto', n: 'Chest press' },
-  { g: 'Petto', n: 'Croci ai cavi' }, { g: 'Petto', n: 'Croci su panca con manubri' },
-  { g: 'Petto', n: 'Pectoral machine' }, { g: 'Petto', n: 'Push up' }, { g: 'Petto', n: 'Dip alle parallele' },
-  { g: 'Dorso', n: 'Trazioni' }, { g: 'Dorso', n: 'Lat machine' }, { g: 'Dorso', n: 'Rematore bilanciere' },
-  { g: 'Dorso', n: 'Rematore manubrio' }, { g: 'Dorso', n: 'Pulley basso' }, { g: 'Dorso', n: 'Pulley alto' },
-  { g: 'Dorso', n: 'Stacco da terra' }, { g: 'Dorso', n: 'Stacco rumeno' }, { g: 'Dorso', n: 'Iperestensioni' },
+const BUILTIN_TABLE = [
+  { g: 'Petto', n: 'Panca piana bilanciere', a: 'distensioni bench press' }, { g: 'Petto', n: 'Panca inclinata manubri', a: 'distensioni' },
+  { g: 'Petto', n: 'Panca declinata bilanciere', a: 'distensioni' }, { g: 'Petto', n: 'Chest press', a: 'macchina' },
+  { g: 'Petto', n: 'Croci ai cavi', a: 'cable crossover incroci' }, { g: 'Petto', n: 'Croci su panca con manubri', a: 'aperture' },
+  { g: 'Petto', n: 'Pectoral machine', a: 'pec deck macchina croci butterfly' }, { g: 'Petto', n: 'Push up', a: 'piegamenti flessioni' }, { g: 'Petto', n: 'Dip alle parallele' },
+  { g: 'Dorso', n: 'Trazioni', a: 'pull up sbarra presa prona' }, { g: 'Dorso', n: 'Lat machine', a: 'pulldown' }, { g: 'Dorso', n: 'Rematore bilanciere', a: 'row' },
+  { g: 'Dorso', n: 'Rematore manubrio', a: 'row un braccio' }, { g: 'Dorso', n: 'Pulley basso', a: 'cable row' }, { g: 'Dorso', n: 'Pulley alto' },
+  { g: 'Dorso', n: 'Stacco da terra', a: 'deadlift' }, { g: 'Dorso', n: 'Stacco rumeno', a: 'femorali rdl deadlift' }, { g: 'Dorso', n: 'Iperestensioni', a: 'hyperextension lombari' },
   { g: 'Dorso', n: 'Pullover' },
-  { g: 'Spalle', n: 'Lento avanti bilanciere' }, { g: 'Spalle', n: 'Military press' },
-  { g: 'Spalle', n: 'Lento avanti manubri' }, { g: 'Spalle', n: 'Alzate laterali' },
-  { g: 'Spalle', n: 'Alzate frontali' }, { g: 'Spalle', n: 'Alzate a 90 gradi' },
-  { g: 'Spalle', n: 'Face pull' }, { g: 'Spalle', n: 'Arnold press' },
+  { g: 'Spalle', n: 'Lento avanti bilanciere' }, { g: 'Spalle', n: 'Military press', a: 'lento avanti' },
+  { g: 'Spalle', n: 'Lento avanti manubri' }, { g: 'Spalle', n: 'Alzate laterali', a: 'lateral raise manubri' },
+  { g: 'Spalle', n: 'Alzate frontali', a: 'front raise manubri' }, { g: 'Spalle', n: 'Alzate a 90 gradi', a: 'deltoide posteriore rear delt' },
+  { g: 'Spalle', n: 'Face pull', a: 'deltoide posteriore' }, { g: 'Spalle', n: 'Arnold press' },
   { g: 'Bicipiti', n: 'Curl bilanciere' }, { g: 'Bicipiti', n: 'Curl manubri' },
-  { g: 'Bicipiti', n: 'Curl a martello' }, { g: 'Bicipiti', n: 'Curl panca Scott' },
+  { g: 'Bicipiti', n: 'Curl a martello', a: 'hammer' }, { g: 'Bicipiti', n: 'Curl panca Scott', a: 'preacher' },
   { g: 'Bicipiti', n: 'Curl ai cavi' },
-  { g: 'Tricipiti', n: 'French press' }, { g: 'Tricipiti', n: 'Push down ai cavi' },
+  { g: 'Tricipiti', n: 'French press', a: 'skull crusher' }, { g: 'Tricipiti', n: 'Push down ai cavi', a: 'pushdown' },
   { g: 'Tricipiti', n: 'Panca stretta' }, { g: 'Tricipiti', n: 'Dip alle parallele (tricipite)' },
-  { g: 'Tricipiti', n: 'Estensioni sopra la testa' },
-  { g: 'Gambe', n: 'Squat' }, { g: 'Gambe', n: 'Squat frontale' }, { g: 'Gambe', n: 'Leg press' },
-  { g: 'Gambe', n: 'Affondi' }, { g: 'Gambe', n: 'Leg extension' }, { g: 'Gambe', n: 'Leg curl' },
-  { g: 'Gambe', n: 'Calf in piedi' }, { g: 'Gambe', n: 'Calf seduto' },
-  { g: 'Gambe', n: 'Hip thrust' }, { g: 'Gambe', n: 'Squat bulgaro' },
-  { g: 'Addome', n: 'Crunch' }, { g: 'Addome', n: 'Plank' }, { g: 'Addome', n: 'Leg raise' },
-  { g: 'Addome', n: 'Russian twist' }, { g: 'Addome', n: 'Ab wheel' },
-  { g: 'Cardio', n: 'Tapis roulant' }, { g: 'Cardio', n: 'Cyclette' },
-  { g: 'Cardio', n: 'Ellittica' }, { g: 'Cardio', n: 'Vogatore' }, { g: 'Cardio', n: 'Corda' },
-  { g: 'Full body', n: 'Burpees' }, { g: 'Full body', n: 'Kettlebell swing' }, { g: 'Full body', n: "Farmer's walk" }
-].map((e, i) => ({ id: 'ex-' + (i + 1), name: e.n, group: e.g, custom: false }));
+  { g: 'Tricipiti', n: 'Estensioni sopra la testa', a: 'overhead extension' },
+  { g: 'Gambe', n: 'Squat', a: 'bilanciere back squat' }, { g: 'Gambe', n: 'Squat frontale', a: 'front squat' }, { g: 'Gambe', n: 'Leg press', a: 'pressa' },
+  { g: 'Gambe', n: 'Affondi', a: 'lunge' }, { g: 'Gambe', n: 'Leg extension', a: 'quadricipiti' }, { g: 'Gambe', n: 'Leg curl', a: 'femorali' },
+  { g: 'Gambe', n: 'Calf in piedi', a: 'polpacci' }, { g: 'Gambe', n: 'Calf seduto', a: 'polpacci' },
+  { g: 'Gambe', n: 'Hip thrust', a: 'glutei bilanciere' }, { g: 'Gambe', n: 'Squat bulgaro', a: 'bulgarian split squat' },
+  { g: 'Addome', n: 'Crunch', a: 'addominali' }, { g: 'Addome', n: 'Plank' }, { g: 'Addome', n: 'Leg raise', a: 'addominali sollevamento gambe' },
+  { g: 'Addome', n: 'Russian twist', a: 'obliqui' }, { g: 'Addome', n: 'Ab wheel', a: 'ruota addominali' },
+  { g: 'Cardio', n: 'Tapis roulant', a: 'treadmill corsa' }, { g: 'Cardio', n: 'Cyclette', a: 'bike' },
+  { g: 'Cardio', n: 'Ellittica', a: 'elliptical' }, { g: 'Cardio', n: 'Vogatore', a: 'rowing remoergometro' }, { g: 'Cardio', n: 'Corda', a: 'salto jump rope' },
+  { g: 'Full body', n: 'Burpees' }, { g: 'Full body', n: 'Kettlebell swing' }, { g: 'Full body', n: "Farmer's walk" },
+  // Dalla 1.27. L'identità dipende dalla posizione: aggiungi solo in fondo, non spostare né togliere.
+  // a = altre parole con cui si può cercare, t = si misura in secondi.
+  { g: 'Petto', n: 'Panca piana manubri', a: 'distensioni piatta' }, { g: 'Petto', n: 'Panca inclinata bilanciere', a: 'distensioni' },
+  { g: 'Petto', n: 'Panca declinata manubri', a: 'distensioni' }, { g: 'Petto', n: 'Panca piana multipower', a: 'smith machine distensioni' },
+  { g: 'Petto', n: 'Panca inclinata multipower', a: 'smith machine distensioni' }, { g: 'Petto', n: 'Chest press inclinata', a: 'macchina' },
+  { g: 'Petto', n: 'Chest press declinata', a: 'macchina' }, { g: 'Petto', n: 'Croci su panca inclinata con manubri', a: 'aperture' },
+  { g: 'Petto', n: 'Croci ai cavi alti', a: 'cable crossover incroci' }, { g: 'Petto', n: 'Croci ai cavi bassi', a: 'cable crossover incroci' },
+  { g: 'Petto', n: 'Croci ai cavi su panca', a: 'aperture' }, { g: 'Petto', n: 'Floor press', a: 'panca a terra' },
+  { g: 'Petto', n: 'Panca con fermo', a: 'paused bench' }, { g: 'Petto', n: 'Spinte manubri presa neutra', a: 'hex press squeeze' },
+  { g: 'Petto', n: 'Pullover manubrio per petto' }, { g: 'Petto', n: 'Dip alla macchina per petto', a: 'assistite' },
+  { g: 'Petto', n: 'Push up inclinati', a: 'piegamenti flessioni mani rialzate' }, { g: 'Petto', n: 'Push up declinati', a: 'piegamenti flessioni piedi rialzati' },
+  { g: 'Petto', n: 'Push up presa larga', a: 'piegamenti flessioni' }, { g: 'Petto', n: 'Push up con zavorra', a: 'piegamenti flessioni' },
+  { g: 'Petto', n: 'Landmine press a due mani' },
+  { g: 'Dorso', n: 'Trazioni presa supina', a: 'chin up sbarra' }, { g: 'Dorso', n: 'Trazioni presa neutra', a: 'pull up sbarra' },
+  { g: 'Dorso', n: 'Trazioni assistite', a: 'macchina elastico pull up' }, { g: 'Dorso', n: 'Trazioni zavorrate', a: 'pull up sbarra' },
+  { g: 'Dorso', n: 'Trazioni presa larga', a: 'pull up sbarra' }, { g: 'Dorso', n: 'Australian pull up', a: 'rematore inverso inverted row' },
+  { g: 'Dorso', n: 'Lat machine presa stretta', a: 'pulldown' }, { g: 'Dorso', n: 'Lat machine presa supina', a: 'inversa pulldown' },
+  { g: 'Dorso', n: 'Lat machine presa neutra', a: 'triangolo pulldown' }, { g: 'Dorso', n: 'Lat machine unilaterale', a: 'un braccio pulldown' },
+  { g: 'Dorso', n: 'Pulldown a braccia tese', a: 'pull down cavo pullover' }, { g: 'Dorso', n: 'Pullover al cavo' },
+  { g: 'Dorso', n: 'Pullover machine', a: 'macchina' }, { g: 'Dorso', n: 'Pulley presa larga', a: 'cable row' },
+  { g: 'Dorso', n: 'Pulley unilaterale', a: 'cable row un braccio' }, { g: 'Dorso', n: 'Rematore ai cavi', a: 'cable row' },
+  { g: 'Dorso', n: 'Rematore T-bar', a: 't bar row' }, { g: 'Dorso', n: 'Rematore Pendlay', a: 'bilanciere pendlay row' },
+  { g: 'Dorso', n: 'Rematore presa supina', a: 'bilanciere yates row' }, { g: 'Dorso', n: 'Rematore al multipower', a: 'smith machine' },
+  { g: 'Dorso', n: 'Rematore alla macchina', a: 'row machine hammer' }, { g: 'Dorso', n: 'Rematore con petto appoggiato', a: 'chest supported row manubri panca inclinata' },
+  { g: 'Dorso', n: 'Rematore Kroc', a: 'manubrio pesante kroc row' }, { g: 'Dorso', n: 'Seal row', a: 'rematore panca' },
+  { g: 'Dorso', n: 'Rematore landmine unilaterale', a: 'meadows row' }, { g: 'Dorso', n: 'Low row', a: 'macchina rematore' },
+  { g: 'Dorso', n: 'High row', a: 'macchina rematore' }, { g: 'Dorso', n: 'Stacco sumo', a: 'deadlift' },
+  { g: 'Dorso', n: 'Stacco con trap bar', a: 'deadlift esagonale' }, { g: 'Dorso', n: 'Mezzo stacco', a: 'rack pull deadlift' },
+  { g: 'Dorso', n: 'Stacco in deficit', a: 'deadlift rialzo' }, { g: 'Dorso', n: 'Good morning', a: 'buongiorno bilanciere' },
+  { g: 'Dorso', n: 'Superman', a: 'lombari a terra' }, { g: 'Dorso', n: 'Reverse hyper', a: 'iperestensioni inverse lombari' },
+  { g: 'Dorso', n: 'Scrollate bilanciere', a: 'shrug trapezio' }, { g: 'Dorso', n: 'Scrollate manubri', a: 'shrug trapezio' },
+  { g: 'Dorso', n: 'Scrollate al multipower', a: 'shrug trapezio smith machine' }, { g: 'Dorso', n: 'Scrollate ai cavi', a: 'shrug trapezio' },
+  { g: 'Spalle', n: 'Shoulder press', a: 'macchina spinte lento avanti' }, { g: 'Spalle', n: 'Lento avanti multipower', a: 'smith machine military' },
+  { g: 'Spalle', n: 'Lento avanti manubri in piedi', a: 'military distensioni' }, { g: 'Spalle', n: 'Lento dietro bilanciere', a: 'distensioni dietro collo' },
+  { g: 'Spalle', n: 'Push press', a: 'spinta bilanciere' }, { g: 'Spalle', n: 'Landmine press unilaterale' },
+  { g: 'Spalle', n: 'Z press', a: 'seduto a terra' }, { g: 'Spalle', n: 'Pike push up', a: 'piegamenti verticale' },
+  { g: 'Spalle', n: 'Alzate laterali ai cavi', a: 'lateral raise' }, { g: 'Spalle', n: 'Alzate laterali unilaterali al cavo', a: 'lateral raise un braccio' },
+  { g: 'Spalle', n: 'Alzate laterali alla macchina', a: 'lateral raise' }, { g: 'Spalle', n: 'Alzate laterali su panca inclinata', a: 'lateral raise' },
+  { g: 'Spalle', n: 'Alzate laterali seduto', a: 'lateral raise manubri' }, { g: 'Spalle', n: 'Alzate frontali ai cavi', a: 'front raise' },
+  { g: 'Spalle', n: 'Alzate frontali con disco', a: 'front raise' }, { g: 'Spalle', n: 'Alzate frontali bilanciere', a: 'front raise' },
+  { g: 'Spalle', n: 'Alzate a Y', a: 'y raise trapezio' }, { g: 'Spalle', n: 'Alzate a 90 gradi ai cavi', a: 'deltoide posteriore' },
+  { g: 'Spalle', n: 'Alzate posteriori su panca inclinata', a: 'deltoide posteriore rear delt' }, { g: 'Spalle', n: 'Reverse pec deck', a: 'deltoide posteriore pectoral machine inversa rear delt' },
+  { g: 'Spalle', n: 'Croci inverse ai cavi', a: 'deltoide posteriore rear delt fly' }, { g: 'Spalle', n: 'Tirate al mento', a: 'upright row bilanciere' },
+  { g: 'Spalle', n: 'Tirate al mento ai cavi', a: 'upright row' }, { g: 'Spalle', n: 'Extrarotazioni al cavo', a: 'cuffia rotatori' },
+  { g: 'Spalle', n: 'Extrarotazioni con manubrio', a: 'cuffia rotatori' }, { g: 'Spalle', n: 'Intrarotazioni al cavo', a: 'cuffia rotatori' },
+  { g: 'Spalle', n: 'Cuban press', a: 'cuffia rotatori' }, { g: 'Spalle', n: 'Band pull apart', a: 'elastico deltoide posteriore' },
+  { g: 'Bicipiti', n: 'Curl bilanciere EZ', a: 'sagomato' }, { g: 'Bicipiti', n: 'Curl manubri alternato' },
+  { g: 'Bicipiti', n: 'Curl manubri su panca inclinata', a: 'incline curl' }, { g: 'Bicipiti', n: 'Curl a martello ai cavi', a: 'hammer corda' },
+  { g: 'Bicipiti', n: 'Curl a martello incrociato', a: 'hammer cross body' }, { g: 'Bicipiti', n: 'Curl panca Scott manubrio', a: 'preacher' },
+  { g: 'Bicipiti', n: 'Curl panca Scott bilanciere EZ', a: 'preacher sagomato' }, { g: 'Bicipiti', n: 'Curl alla macchina', a: 'preacher scott' },
+  { g: 'Bicipiti', n: 'Curl di concentrazione', a: 'concentrato manubrio' }, { g: 'Bicipiti', n: 'Spider curl', a: 'panca inclinata' },
+  { g: 'Bicipiti', n: 'Curl al cavo alto' }, { g: 'Bicipiti', n: 'Curl bayesian al cavo', a: 'bayesiano' },
+  { g: 'Bicipiti', n: 'Curl unilaterale al cavo', a: 'un braccio' }, { g: 'Bicipiti', n: 'Curl Zottman', a: 'manubri' },
+  { g: 'Bicipiti', n: 'Curl inverso bilanciere', a: 'reverse curl presa prona' }, { g: 'Bicipiti', n: 'Drag curl', a: 'bilanciere' },
+  { g: 'Bicipiti', n: 'Curl 21', a: 'bilanciere parziali' },
+  { g: 'Tricipiti', n: 'Push down con corda', a: 'pushdown cavi' }, { g: 'Tricipiti', n: 'Push down presa inversa', a: 'pushdown cavi supina' },
+  { g: 'Tricipiti', n: 'Push down unilaterale', a: 'pushdown cavi un braccio' }, { g: 'Tricipiti', n: 'French press manubri', a: 'skull crusher' },
+  { g: 'Tricipiti', n: 'French press ai cavi', a: 'skull crusher' }, { g: 'Tricipiti', n: 'French press su panca inclinata', a: 'skull crusher' },
+  { g: 'Tricipiti', n: 'Estensioni sopra la testa ai cavi', a: 'corda overhead extension' }, { g: 'Tricipiti', n: 'Estensione sopra la testa con manubrio', a: 'overhead extension un braccio' },
+  { g: 'Tricipiti', n: 'Kickback manubrio' }, { g: 'Tricipiti', n: 'Kickback al cavo' },
+  { g: 'Tricipiti', n: 'Dip tra panche', a: 'bench dip' }, { g: 'Tricipiti', n: 'Dip alla macchina', a: 'assistite' },
+  { g: 'Tricipiti', n: 'Push up presa stretta', a: 'diamante piegamenti flessioni' }, { g: 'Tricipiti', n: 'JM press', a: 'bilanciere' },
+  { g: 'Tricipiti', n: 'Panca stretta multipower', a: 'smith machine' }, { g: 'Tricipiti', n: 'Tricipiti alla macchina', a: 'triceps extension' },
+  { g: 'Avambracci', n: 'Wrist curl bilanciere', a: 'flessioni polso' }, { g: 'Avambracci', n: 'Wrist curl manubri', a: 'flessioni polso' },
+  { g: 'Avambracci', n: 'Wrist curl inverso', a: 'estensioni polso' }, { g: 'Avambracci', n: 'Wrist curl ai cavi', a: 'flessioni polso' },
+  { g: 'Avambracci', n: 'Wrist roller', a: 'rullo' }, { g: 'Avambracci', n: 'Pinza con dischi', a: 'plate pinch presa', t: 1 },
+  { g: 'Avambracci', n: 'Tenuta alla sbarra', a: 'dead hang presa', t: 1 },
+  { g: 'Gambe', n: 'Squat al multipower', a: 'smith machine' }, { g: 'Gambe', n: 'Hack squat', a: 'macchina' },
+  { g: 'Gambe', n: 'Pendulum squat', a: 'macchina' }, { g: 'Gambe', n: 'Belt squat', a: 'cintura macchina' },
+  { g: 'Gambe', n: 'Goblet squat', a: 'manubrio kettlebell' }, { g: 'Gambe', n: 'Box squat' },
+  { g: 'Gambe', n: 'Squat con fermo', a: 'pausa pause squat' }, { g: 'Gambe', n: 'Squat sumo con manubrio' },
+  { g: 'Gambe', n: 'Zercher squat' }, { g: 'Gambe', n: 'Sissy squat' },
+  { g: 'Gambe', n: 'Pistol squat', a: 'una gamba' }, { g: 'Gambe', n: 'Squat a corpo libero', a: 'air squat' },
+  { g: 'Gambe', n: 'Jump squat', a: 'squat jump salto' }, { g: 'Gambe', n: 'Wall sit', a: 'sedia al muro', t: 1 },
+  { g: 'Gambe', n: 'Leg press orizzontale', a: 'pressa' }, { g: 'Gambe', n: 'Leg press unilaterale', a: 'pressa una gamba' },
+  { g: 'Gambe', n: 'Affondi camminati', a: 'walking lunge' }, { g: 'Gambe', n: 'Affondi inversi', a: 'indietro reverse lunge' },
+  { g: 'Gambe', n: 'Affondi laterali', a: 'side lunge' }, { g: 'Gambe', n: 'Affondi al multipower', a: 'smith machine lunge' },
+  { g: 'Gambe', n: 'Affondi bilanciere', a: 'lunge' }, { g: 'Gambe', n: 'Step up', a: 'salita panca box' },
+  { g: 'Gambe', n: 'Leg extension unilaterale', a: 'una gamba' }, { g: 'Gambe', n: 'Leg curl sdraiato', a: 'femorali lying' },
+  { g: 'Gambe', n: 'Leg curl seduto', a: 'femorali seated' }, { g: 'Gambe', n: 'Leg curl in piedi', a: 'femorali unilaterale' },
+  { g: 'Gambe', n: 'Nordic curl', a: 'femorali' }, { g: 'Gambe', n: 'Leg curl con fitball', a: 'femorali swiss ball' },
+  { g: 'Gambe', n: 'Stacco rumeno manubri', a: 'femorali rdl' }, { g: 'Gambe', n: 'Stacco rumeno unilaterale', a: 'femorali rdl una gamba' },
+  { g: 'Gambe', n: 'Stacco a gambe tese', a: 'femorali deadlift' }, { g: 'Gambe', n: 'Hip thrust al multipower', a: 'glutei smith machine' },
+  { g: 'Gambe', n: 'Hip thrust alla macchina', a: 'glutei' }, { g: 'Gambe', n: 'Hip thrust unilaterale', a: 'glutei una gamba' },
+  { g: 'Gambe', n: 'Ponte glutei', a: 'glute bridge' }, { g: 'Gambe', n: 'Kickback glutei al cavo', a: 'slancio dietro' },
+  { g: 'Gambe', n: 'Kickback glutei alla macchina', a: 'slancio dietro glute machine' }, { g: 'Gambe', n: 'Pull through al cavo', a: 'glutei' },
+  { g: 'Gambe', n: 'Abductor machine', a: 'abduttori glutei' }, { g: 'Gambe', n: 'Adductor machine', a: 'adduttori interno coscia' },
+  { g: 'Gambe', n: 'Abduzioni al cavo', a: 'abduttori glutei' }, { g: 'Gambe', n: 'Adduzioni al cavo', a: 'adduttori interno coscia' },
+  { g: 'Gambe', n: 'Camminata laterale con elastico', a: 'abduttori glutei monster walk' }, { g: 'Gambe', n: 'Frog pump', a: 'glutei' },
+  { g: 'Gambe', n: 'Calf alla leg press', a: 'polpacci pressa' }, { g: 'Gambe', n: 'Calf al multipower', a: 'polpacci smith machine' },
+  { g: 'Gambe', n: 'Calf con manubrio su una gamba', a: 'polpacci unilaterale' }, { g: 'Gambe', n: 'Donkey calf', a: 'polpacci' },
+  { g: 'Gambe', n: 'Tibiale anteriore', a: 'tibialis raise' },
+  { g: 'Addome', n: 'Crunch ai cavi', a: 'addominali cable' }, { g: 'Addome', n: 'Crunch alla macchina', a: 'addominali' },
+  { g: 'Addome', n: 'Crunch inverso', a: 'addominali reverse' }, { g: 'Addome', n: 'Crunch su fitball', a: 'addominali swiss ball' },
+  { g: 'Addome', n: 'Crunch su panca declinata', a: 'addominali' }, { g: 'Addome', n: 'Crunch obliquo', a: 'addominali' },
+  { g: 'Addome', n: 'Bicycle crunch', a: 'bicicletta addominali obliqui' }, { g: 'Addome', n: 'Sit up', a: 'addominali' },
+  { g: 'Addome', n: 'V-up', a: 'v up addominali libretto' }, { g: 'Addome', n: 'Leg raise alla sbarra', a: 'hanging addominali gambe' },
+  { g: 'Addome', n: 'Knee raise alla sbarra', a: 'hanging ginocchia addominali' }, { g: 'Addome', n: 'Leg raise alle parallele', a: 'captain chair addominali' },
+  { g: 'Addome', n: 'Toes to bar', a: 'piedi alla sbarra addominali' }, { g: 'Addome', n: 'Plank laterale', a: 'side plank obliqui', t: 1 },
+  { g: 'Addome', n: 'Plank con tocco spalle', a: 'shoulder tap' }, { g: 'Addome', n: 'Hollow hold', a: 'barchetta isometria', t: 1 },
+  { g: 'Addome', n: 'L-sit', a: 'l sit isometria', t: 1 }, { g: 'Addome', n: 'Dead bug', a: 'core' },
+  { g: 'Addome', n: 'Bird dog', a: 'core' }, { g: 'Addome', n: 'Mountain climber', a: 'core' },
+  { g: 'Addome', n: 'Pallof press', a: 'antirotazione cavo core' }, { g: 'Addome', n: 'Woodchopper al cavo', a: 'rotazioni obliqui' },
+  { g: 'Addome', n: 'Flessioni laterali con manubrio', a: 'side bend obliqui' }, { g: 'Addome', n: 'Dragon flag' },
+  { g: 'Addome', n: 'Vacuum addominale', a: 'stomach trasverso', t: 1 },
+  { g: 'Cardio', n: 'Camminata in salita', a: 'tapis roulant incline' }, { g: 'Cardio', n: 'Corsa all\'aperto', a: 'running' },
+  { g: 'Cardio', n: 'Camminata', a: 'walking' }, { g: 'Cardio', n: 'Scala', a: 'stair climber stairmaster' },
+  { g: 'Cardio', n: 'Spin bike', a: 'spinning' }, { g: 'Cardio', n: 'Cyclette orizzontale', a: 'recumbent reclinata' },
+  { g: 'Cardio', n: 'Air bike', a: 'assault bike' }, { g: 'Cardio', n: 'SkiErg', a: 'ski erg' },
+  { g: 'Cardio', n: 'Bicicletta', a: 'ciclismo' }, { g: 'Cardio', n: 'Nuoto', a: 'piscina' },
+  { g: 'Cardio', n: 'Arc trainer' }, { g: 'Cardio', n: 'Camminata con zaino', a: 'rucking trekking' },
+  { g: 'Full body', n: 'Thruster' }, { g: 'Full body', n: 'Clean', a: 'girata al petto pesistica' },
+  { g: 'Full body', n: 'Power clean', a: 'girata al petto pesistica' }, { g: 'Full body', n: 'Clean and jerk', a: 'slancio girata pesistica' },
+  { g: 'Full body', n: 'Snatch', a: 'strappo pesistica' }, { g: 'Full body', n: 'Power snatch', a: 'strappo pesistica' },
+  { g: 'Full body', n: 'Push jerk', a: 'slancio pesistica' }, { g: 'Full body', n: 'Clean and press', a: 'girata' },
+  { g: 'Full body', n: 'Snatch con manubrio', a: 'strappo' }, { g: 'Full body', n: 'Turkish get up', a: 'alzata turca kettlebell' },
+  { g: 'Full body', n: 'Kettlebell clean and press', a: 'girata' }, { g: 'Full body', n: 'Kettlebell snatch', a: 'strappo' },
+  { g: 'Full body', n: 'Man maker', a: 'manubri' }, { g: 'Full body', n: 'Devil press', a: 'manubri burpees' },
+  { g: 'Full body', n: 'Box jump', a: 'salto' }, { g: 'Full body', n: 'Broad jump', a: 'salto in lungo' },
+  { g: 'Full body', n: 'Jumping jack', a: 'saltelli' }, { g: 'Full body', n: 'Wall ball', a: 'palla medica' },
+  { g: 'Full body', n: 'Slam ball', a: 'palla medica' }, { g: 'Full body', n: 'Battle rope', a: 'corde' },
+  { g: 'Full body', n: 'Spinta della slitta', a: 'sled push' }, { g: 'Full body', n: 'Trascinamento della slitta', a: 'sled pull drag' },
+  { g: 'Full body', n: 'Bear crawl', a: 'camminata orso' }, { g: 'Full body', n: 'Suitcase carry', a: 'trasporto manubrio' },
+  { g: 'Full body', n: 'Muscle up', a: 'sbarra anelli' }, { g: 'Full body', n: 'Tire flip', a: 'pneumatico' }
+];
+const BUILTIN_EXERCISES = BUILTIN_TABLE.map((e, i) => ({ id: 'ex-' + (i + 1), name: e.n, group: e.g, custom: false, ...(e.t ? { timed: true } : {}) }));
+const BUILTIN_ALIASES = new Map(BUILTIN_TABLE.map((e, i) => ['ex-' + (i + 1), e.a || '']));
+const exerciseKey = (name) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('it');
+// Porta gli esercizi nuovi negli archivi già esistenti. Se l'utente ne ha creato uno con lo stesso nome, resta il suo.
+function withBuiltins(list) {
+  if (!Array.isArray(list)) return list;
+  const ids = new Set(list.map((ex) => ex.id)), names = new Set(list.map((ex) => exerciseKey(ex.name)));
+  return list.concat(BUILTIN_EXERCISES.filter((ex) => !ids.has(ex.id) && !names.has(exerciseKey(ex.name))).map((ex) => ({ ...ex })));
+}
+// Ogni parola cercata deve comparire, in qualsiasi ordine, nel nome, nel gruppo o tra i sinonimi.
+const searchText = (text) => String(text ?? '').toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function exerciseMatches(ex, query) {
+  const words = searchText(query).split(' ').filter(Boolean);
+  const text = searchText(ex.name + ' ' + ex.group + ' ' + (BUILTIN_ALIASES.get(ex.id) || ''));
+  return words.every((word) => text.includes(word));
+}
 
 /* ============================================================
    STORAGE — salvataggio sul dispositivo con fallback in memoria
@@ -1916,6 +2056,7 @@ function defaultDB() {
 function normalizeDB(parsed) {
   const base = defaultDB();
   const merged = Object.assign(base, parsed);
+  merged.exercises = withBuiltins(merged.exercises);
   merged.profile = Object.assign({ name: '', age: null, sex: '' }, parsed.profile || {});
   merged.weights = Array.isArray(parsed.weights) ? parsed.weights : [];
   merged.weightReminder = !!parsed.weightReminder;
@@ -3101,12 +3242,19 @@ function openExercisePicker(onPick, opts = {}) {
     ov.querySelector('#quick-default-label').textContent = state.series + ' × ' + state.reps + (state.rest ? ' · ' + state.rest + ' s' : '');
   }
   function draw(reset = true) {
-    const query = state.query.trim().toLocaleLowerCase('it');
-    const matches = db.exercises.filter((ex) => !ex.archived && (!query || ex.name.toLocaleLowerCase('it').includes(query)) && (!state.group || ex.group === state.group));
+    const query = searchText(state.query);
+    const matches = db.exercises.filter((ex) => !ex.archived && exerciseMatches(ex, query) && (!state.group || ex.group === state.group));
     matches.sort((a, b) => {
       const near = (ex) => opts.near && ex.group === opts.near ? 0 : 1;
       if (near(a) !== near(b)) return near(a) - near(b);
-      const first = (ex) => query && ex.name.toLocaleLowerCase('it').startsWith(query) ? 0 : 1;
+      // Prima chi inizia come la ricerca, poi chi ha tutte le parole nel nome, infine sinonimi e gruppo.
+      const first = (ex) => {
+        if (!query) return 0;
+        const name = searchText(ex.name), words = query.split(' ');
+        if (name.startsWith(query)) return 0;
+        if (words.every((word) => name.includes(word))) return name.startsWith(words[0]) ? 1 : 2;
+        return (BUILTIN_ALIASES.get(ex.id) || '').startsWith(query) ? 3 : 4;
+      };
       return first(a) - first(b) || a.name.localeCompare(b.name, 'it');
     });
     ov.querySelector('#quick-result-count').textContent = matches.length + (matches.length === 1 ? ' risultato' : ' risultati') +
@@ -4719,11 +4867,10 @@ function renderEsercizi(el) {
   const search = el.querySelector('#ex-search');
 
   function renderList(q) {
-    q = (q || '').trim().toLowerCase();
     const groups = Object.create(null);
     for (const ex of db.exercises) {
       if (ex.archived) continue;
-      if (q && !ex.name.toLowerCase().includes(q)) continue;
+      if (!exerciseMatches(ex, q)) continue;
       (groups[ex.group] = groups[ex.group] || []).push(ex);
     }
     const order = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'it'));
