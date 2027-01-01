@@ -1,8 +1,9 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.27';
+const VERSION = '1.28';
 const NOTES = [
-  'L’elenco degli esercizi passa da 60 a 299. Quelli creati da te restano come sono.',
-  'La ricerca trova gli esercizi anche con parole sparse o sinonimi: prova “panca manubri” o “pressa”.'
+  'Aggiungere esercizi è più veloce: in cima trovi i più usati, i gruppi sono pulsanti e la ricerca si svuota dopo ogni scelta.',
+  'Ogni esercizio propone serie, ripetizioni e recupero dell’ultima scheda in cui l’hai usato. Li cambi con pulsanti rapidi prima di aggiungerlo.',
+  'Plank ed esercizi a tempo partono da 30 secondi, il cardio da 20 minuti.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;
