@@ -1,9 +1,8 @@
 /* A ogni nuova versione: cambia VERSION qui e in index.html (palestra-edition), poi aggiorna NOTES. */
-const VERSION = '1.25';
+const VERSION = '1.27';
 const NOTES = [
-  'Quando spunti una serie che batte il tuo record, il pulsante diventa una coppa e ci resta.',
-  'A fine allenamento trovi l’elenco dei record battuti, con il valore precedente.',
-  'In Storico, Andamento, c’è la bacheca dei record: il miglior risultato di ogni esercizio con la data.'
+  'L’elenco degli esercizi passa da 60 a 299. Quelli creati da te restano come sono.',
+  'La ricerca trova gli esercizi anche con parole sparse o sinonimi: prova “panca manubri” o “pressa”.'
 ];
 const PREFIX = 'palestra-';
 const CACHE = PREFIX + VERSION;
