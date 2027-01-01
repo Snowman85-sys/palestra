@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="palestra-edition" content="online-1.27">
+<meta name="palestra-edition" content="online-1.28">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -582,29 +582,34 @@ input:disabled { opacity: 1; color: #b8b7b1; -webkit-text-fill-color: #b8b7b1; b
 .quick-selected .plus { color: #ffd093; }
 .quick-picker .picker-item:disabled { opacity: 1; color: #a9b0ba; background: #1c222b; cursor: default; }
 .quick-picker .quick-controls { flex: 0 0 auto; max-height: 54%; overflow-y: auto; padding: 2px; }
-.quick-picker .quick-search { gap: 5px; }
-.quick-picker .quick-search .input { font-size: 16px; }
-.quick-picker .quick-group { display: grid; grid-template-columns: 58px minmax(0,1fr); align-items: center; gap: 8px; margin-top: 8px; }
-.quick-picker .quick-group .select { min-height: 40px; padding-top: 5px; padding-bottom: 5px; }
-.quick-picker .quick-defaults { margin-top: 9px; }
-.quick-picker summary { color: #ffd093; font-size: 12px; line-height: 1.5; padding: 8px 0; cursor: pointer; overflow-wrap: anywhere; }
-.quick-picker .quick-defaults .item-fields { margin-top: 8px; }
-.quick-picker .quick-defaults .field { min-width: 0; }
-.quick-picker .quick-defaults .field > span { color: #c8ccd2; font-size: 11px; }
-.quick-picker .quick-help, .quick-picker .quick-empty { color: #c8ccd2; font-size: 12px; line-height: 1.6; padding: 10px; }
-.quick-picker .quick-help { padding: 8px 0 0; }
-.quick-picker .quick-error { font-size: 12px; padding-top: 8px; }
+#pick-search { font-size: 16px; }
+.quick-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.quick-chips > span { color: #c8ccd2; font-size: 12px; }
+.quick-chip { flex: none; min-height: 44px; padding: 6px 14px; border: 1px solid #414854; border-radius: 22px; background: #1c222b; color: #d6d9de; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.quick-chip[aria-pressed="true"] { background: rgba(255,180,93,.18); border-color: #ffb45d; color: #ffd093; font-weight: 600; }
+.quick-groups { flex-wrap: nowrap; overflow-x: auto; margin: 0 0 10px; scrollbar-width: none; }
+.quick-groups::-webkit-scrollbar { display: none; }
+.quick-picker .picker-group-label { margin: 12px 12px 4px; }
+.quick-new { color: #ffd093; }
+.quick-values { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.quick-value { border-bottom: 1px solid #353c47; padding: 4px 0; }
+.quick-value.open { padding-bottom: 14px; }
+.quick-value-head { display: flex; align-items: center; gap: 8px; }
+.quick-value-toggle { flex: 1; min-width: 0; min-height: 52px; padding: 6px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.quick-value-toggle small { display: block; margin-top: 3px; color: #ffd093; font-size: 13px; }
+.quick-value .quick-chips { gap: 6px; }
+.quick-value .quick-chip { padding: 6px 10px; font-size: 13px; }
+.quick-value [data-value-all] { margin-top: 12px; }
+.quick-value .field { min-width: 0; }
+.quick-value .field > span { color: #c8ccd2; font-size: 11px; }
+.quick-picker .quick-empty { color: #c8ccd2; font-size: 12px; line-height: 1.6; padding: 10px; }
 .quick-picker .sheet-actions { margin-top: 10px; }
 .quick-picker [hidden] { display: none !important; }
 .quick-picker.quick-compact .quick-result-heading { display: none; }
 .quick-picker.quick-compact .picker-list { min-height: 48px; margin-bottom: 6px; }
-.quick-picker.quick-minimal .quick-search > span { display: none; }
 @media (max-height: 480px) {
   .quick-picker .quick-result-heading { display: none; }
   .quick-picker .picker-list { min-height: 48px; margin-bottom: 6px; }
-}
-@media (max-height: 380px) {
-  .quick-picker .quick-search > span { display: none; }
 }
 
 .workout-clock {
@@ -1338,8 +1343,9 @@ const PalestraView = (() => {
 
     { id: 'scheda', title: 'Creare la scheda', sub: 'Giorni, esercizi, serie e tecniche', go: ['#/schede', 'Vai alle Schede'], html: () =>
       '<h2>La prima scheda</h2><ol><li>In <strong>Schede</strong> tocca <strong>Nuova</strong>.</li><li>Scrivi un nome, per esempio “Push Pull Legs”, e scegli il numero di giorni.</li><li>Tocca <strong>Crea scheda</strong>. Trovi i giorni già pronti: Giorno A, Giorno B e così via. Per rinominarli tocca il nome e scrivi.</li></ol>' +
-      '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>Cerca per nome o filtra per gruppo. Bastano alcune parole, in qualsiasi ordine: “panca manubri” trova tutte le panche con manubri. Poi tocca tutti gli esercizi che ti servono: puoi sceglierne più di uno.</li><li>Apri <strong>Impostazioni comuni</strong> per dare a tutti le stesse serie, ripetizioni e recupero.</li><li>Tocca <strong>Aggiungi</strong>.</li></ol>' +
-      '<p>Se un esercizio manca, tocca <strong>Crea nuovo</strong>: finisce nell’elenco e nella scheda insieme.</p>' +
+      '<h2>Aggiungere gli esercizi</h2><ol><li>Nel giorno che vuoi riempire tocca <strong>Aggiungi esercizio</strong>.</li><li>In cima all’elenco trovi i tuoi più usati. Per gli altri tocca un gruppo muscolare o cerca: bastano alcune parole, in qualsiasi ordine, come “panca manubri”.</li><li>Tocca tutti gli esercizi che ti servono. Dopo ogni scelta la ricerca si svuota ed è pronta per il prossimo.</li><li>Tocca <strong>Aggiungi</strong>, oppure prima <strong>Serie e rip.</strong> per controllare i valori.</li></ol>' +
+      '<p>Ogni esercizio propone serie, ripetizioni e recupero dell’ultima scheda in cui l’hai usato. In <strong>Serie e rip.</strong> li cambi con i pulsanti rapidi o scrivendo, e con <strong>Usa questi valori per tutti</strong> li copi sugli altri.</p>' +
+      '<p>Se un esercizio manca, in fondo all’elenco tocca <strong>Crealo</strong>: lo ritrovi già scelto.</p>' +
       '<h2>Serie, ripetizioni e recupero</h2><p>Ogni esercizio ha i suoi tre campi, che puoi correggere quando vuoi. Le modifiche si salvano da sole.</p>' +
       '<ul><li><strong>Rip</strong>: scrivi un numero (10) o un intervallo (8-10). Con altri testi, come “max”, l’app non può suggerirti i carichi.</li><li><strong>Recupero (s)</strong>: i secondi di pausa tra le serie. Se lo lasci vuoto, durante l’allenamento non avrai il timer.</li></ul>' +
       '<h2>Riordinare e modificare</h2><ul><li>Trascina un esercizio dal nome, oppure toccalo e usa <strong>Sposta su</strong> e <strong>Sposta giù</strong>.</li><li>La X toglie l’esercizio dal giorno. Lo storico non cambia.</li><li>La freccia ' + icon(ICONS.up) + ' accanto al nome del giorno lo sposta prima degli altri.</li><li><strong>Copia scheda</strong> ne crea una uguale da modificare: utile quando cambi programma ma non tutto.</li></ul>' +
@@ -2270,6 +2276,9 @@ const setHasData = (set) => (!set.hint || !!set.done) && setFilled(set);
 const asHint = (set) => (setFilled(set) ? { ...set, hint: true } : set);
 const isCardio = (exId) => exById(exId)?.group === 'Cardio';
 const isTimed = (exId) => { const ex = exById(exId); return !!ex && ex.group !== 'Cardio' && (ex.timed ?? ex.name === 'Plank'); };
+const repsLabel = (exId) => (isCardio(exId) ? 'Durata' : isTimed(exId) ? 'Secondi' : 'Rip');
+// Al tocco seleziona tutto il contenuto: il nuovo numero sostituisce il vecchio.
+function selectOnFocus(input) { input.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === input) input.setSelectionRange(0, input.value.length); }, 0)); }
 // Prima gli esercizi a tempo si segnavano nelle ripetizioni: leggile come secondi.
 function setForMode(exId, set) {
   const copy = cleanSet(set);
@@ -3033,17 +3042,17 @@ function openSheet(title, bodyHTML, actionsHTML, opts = {}) {
   ov.querySelectorAll('[data-sheet-close]').forEach(button => button.addEventListener('click', closeSheet));
   if (opts.onOpen) opts.onOpen(ov);
   const firstInput = ov.querySelector('input, select, button.btn-primary');
-  if (firstInput) setTimeout(() => firstInput.focus(), 60);
+  if (firstInput && !opts.noFocus) setTimeout(() => firstInput.focus(), 60);
   return ov;
 }
 function closeSheet() { const ov = document.querySelector('.overlay'); if (ov) ov.remove(); }
 
 /* Creazione contestuale: l'archivio e il formato backup restano invariati. */
-function openPlanExerciseEditor(onCreate, onBack, initialName) {
+function openPlanExerciseEditor(onCreate, onBack, initialName, initialGroup) {
   const groups = [...new Set(db.exercises.map((ex) => ex.group))]
     .sort((a, b) => a.localeCompare(b, 'it'));
   const ov = openSheet('Nuovo esercizio nella scheda',
-    '<p class="meta" style="margin-bottom:16px">Non lo trovi? Diamogli un posto in squadra. Lo salvi nel database e lo aggiungi subito a questo giorno.</p>' +
+    '<p class="meta" style="margin-bottom:16px">Non lo trovi? Diamogli un posto in squadra. Lo salvi nell’elenco e lo ritrovi già scelto per questo giorno.</p>' +
     '<div class="field"><label for="pe-name">Nome esercizio</label><input class="input" id="pe-name" type="text" maxlength="160" placeholder="Es. Hip thrust al multipower" data-testid="input-plan-ex-name" autocomplete="off"></div>' +
     '<div class="field" style="margin-top:12px"><label for="pe-group">Gruppo muscolare</label><select class="select" id="pe-group" data-testid="select-plan-ex-group">' +
     groups.map((group) => '<option>' + esc(group) + '</option>').join('') +
@@ -3051,12 +3060,13 @@ function openPlanExerciseEditor(onCreate, onBack, initialName) {
     '<div class="field" id="pe-newgroup-field" style="margin-top:12px" hidden><label for="pe-newgroup">Nuovo gruppo muscolare</label><input class="input" id="pe-newgroup" type="text" maxlength="80" placeholder="Es. Glutei" data-testid="input-plan-ex-newgroup"></div>' +
     '<p id="pe-error" role="alert" class="meta" style="margin-top:12px;color:var(--color-error)" hidden></p>',
     '<button class="btn btn-ghost" id="pe-back" data-testid="button-plan-ex-back">Indietro</button>' +
-    '<button class="btn btn-primary" id="pe-create" data-testid="button-plan-ex-create">Crea e aggiungi</button>');
+    '<button class="btn btn-primary" id="pe-create" data-testid="button-plan-ex-create">Crea e scegli</button>');
   const nameInput = ov.querySelector('#pe-name');
   const groupSelect = ov.querySelector('#pe-group');
   const newGroupInput = ov.querySelector('#pe-newgroup');
   const error = ov.querySelector('#pe-error');
   nameInput.value = (initialName || '').slice(0, 160);
+  if (groups.includes(initialGroup)) groupSelect.value = initialGroup;
   [nameInput, groupSelect, newGroupInput].forEach((input) => {
     input.addEventListener('input', () => { error.hidden = true; });
   });
@@ -3079,13 +3089,10 @@ function openPlanExerciseEditor(onCreate, onBack, initialName) {
     const existing = db.exercises.find((ex) => normalize(ex.name) === normalize(name));
     if (existing?.archived) delete existing.archived;
     const exercise = existing || { id: uid(), name, group, custom: true };
-    if (!existing) {
-      db.exercises.push(exercise);
-      saveDB();
-    }
+    if (!existing) db.exercises.push(exercise);
+    saveDB();
     closeSheet();
-    onCreate(exercise);
-    toast(existing ? 'Era già nel database: aggiunto alla scheda' : 'Nuovo esercizio creato e aggiunto alla scheda');
+    toast(onCreate(exercise) === false ? 'È già in questo giorno' : existing ? 'Era già nell’elenco: scelto' : 'Esercizio creato e scelto');
   });
 }
 
@@ -3149,157 +3156,148 @@ const PalestraQuick = (() => {
     while (rows.length < count(item?.series)) rows.push({ kg: null, reps: null });
     return rows;
   }
+  const kindOf = (exId) => (isCardio(exId) ? 'cardio' : isTimed(exId) ? 'timed' : 'reps');
+  const PRESETS = {
+    reps: { sets: [['3', '8-10'], ['4', '8-10'], ['4', '6-8'], ['3', '12-15'], ['5', '5']], rest: ['60', '90', '120', '180'] },
+    timed: { sets: [['3', '30'], ['3', '45'], ['3', '60']], rest: ['30', '60', '90'] },
+    cardio: { sets: [['1', '10 min'], ['1', '20 min'], ['1', '30 min']], rest: [] }
+  };
+  const restOK = (rest) => /^\d+$/.test(rest) && Number(rest) <= 3600;
+  const valuesText = (exId, v) => v.series + ' × ' + v.reps + (isTimed(exId) && /\d$/.test(v.reps) ? ' s' : '') + (v.rest ? ' · rec. ' + v.rest + ' s' : '');
+  /* Serie, ripetizioni e recupero da proporre: l'ultima scheda che contiene l'esercizio, poi il giorno che stai componendo. */
+  function valuesFor(exId, day) {
+    const kind = kindOf(exId);
+    const last = day.items.findLast((item) => kindOf(item.exId) === 'reps');
+    // Il recupero a 0 è quello del primo esercizio di una superserie: da solo non vale.
+    const near = String(last?.recupero ?? '').trim();
+    const rest = restOK(near) && Number(near) ? near : '';
+    const plans = db.schede.slice().sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+    for (const plan of plans) for (const other of plan.days) {
+      const item = other.items.find((entry) => entry.exId === exId);
+      const reps = String(item?.reps ?? '').trim();
+      // Il cardio aggiunto prima della 1.28 aveva ripetizioni al posto dei minuti.
+      if (!reps || reps.length > 40 || (kind === 'cardio' && /^\d+$/.test(reps))) continue;
+      const own = String(item.recupero ?? '').trim();
+      return { series: String(count(item.series)), reps, rest: restOK(own) && Number(own) ? own : kind === 'cardio' ? '' : rest };
+    }
+    if (kind === 'cardio') return { series: '1', reps: '20 min', rest: '' };
+    if (kind === 'timed') return { series: '3', reps: '30', rest };
+    return { series: String(count(last?.series || '3')), reps: String(last?.reps || '').trim().slice(0, 40) || '10', rest };
+  }
+  function problem(v) {
+    if (!/^\d+$/.test(v.series) || Number(v.series) < 1 || Number(v.series) > 50) return ['series', 'Inserisci da 1 a 50 serie intere.'];
+    if (!v.reps || v.reps.length > 40) return ['reps', 'Indica le ripetizioni, per esempio 8-10 (massimo 40 caratteri).'];
+    if (v.rest && !restOK(v.rest)) return ['rest', 'Il recupero deve essere vuoto oppure un numero intero da 0 a 3600 secondi.'];
+    return null;
+  }
+
   function add(day, planDay = null) {
     // planDay: in allenamento, la scheda da aggiornare solo se richiesto.
-    const addItem = (item) => {
-      day.items.push(item);
-      if (planDay && state.toPlan && !planDay.items.some((entry) => entry.exId === item.exId)) planDay.items.push({ ...item });
-    };
-    const last = day.items.at(-1);
-    const state = {
-      selected: [], query: '', group: '', toPlan: false,
-      series: String(count(last?.series || '3')),
-      reps: last?.reps || '10', rest: String(last?.recupero || '')
-    };
-    function validate() {
-      const number = Number(state.series);
-      if (!/^\d+$/.test(state.series) || !Number.isInteger(number) || number < 1 || number > 50) return 'Inserisci da 1 a 50 serie intere.';
-      if (!state.reps.trim() || state.reps.length > 40) return 'Indica le ripetizioni, per esempio 8–10 (massimo 40 caratteri).';
-      if (state.rest && (!/^\d+$/.test(state.rest) || Number(state.rest) > 3600)) return 'Il recupero deve essere vuoto oppure un numero intero da 0 a 3600 secondi.';
-      return '';
+    const state = { selected: [], values: {}, query: '', group: '', toPlan: false };
+    const pick = (exId) => { state.selected.push(exId); state.values[exId] = state.values[exId] || valuesFor(exId, day); };
+    function confirm() {
+      const wrong = state.selected.find((id) => problem(state.values[id]));
+      if (wrong) { review(wrong, true); return; }
+      const additions = state.selected.filter((id) => exById(id) && !day.items.some((item) => item.exId === id));
+      const firstNewIndex = day.items.length;
+      additions.forEach((exId) => {
+        const v = state.values[exId];
+        const item = { id: uid(), exId, series: String(Number(v.series)), reps: v.reps, recupero: v.rest };
+        day.items.push(item);
+        if (planDay && state.toPlan && !planDay.items.some((entry) => entry.exId === exId)) planDay.items.push({ ...item });
+      });
+      closeSheet(); saveDB(); redraw(day, day.items[firstNewIndex]?.id);
+      toast(additions.length + (additions.length === 1 ? ' esercizio aggiunto' : ' esercizi aggiunti'));
     }
     function open() {
-      openExercisePicker(() => {}, { batch: true, day, state, planChoice: !!planDay,
-        onConfirm() {
-          const number = Number(state.series);
-          const message = validate();
-          if (message) return message;
-          const additions = state.selected.filter((id) => exById(id) && !day.items.some((item) => item.exId === id));
-          const firstNewIndex = day.items.length;
-          additions.forEach((exId) => addItem({
-            id: uid(), exId, series: String(number), reps: state.reps.trim(), recupero: state.rest
-          }));
-          closeSheet(); saveDB(); redraw(day, day.items[firstNewIndex]?.id);
-          toast(additions.length + (additions.length === 1 ? ' esercizio aggiunto' : ' esercizi aggiunti'));
-          return '';
-        },
-        onCreate(query) {
-          const message = validate();
-          if (message) return message;
-          openPlanExerciseEditor((exercise) => {
-            // La creazione resta immediata; le altre selezioni sono solo una bozza.
-            if (!day.items.some((item) => item.exId === exercise.id)) {
-              const newItem = { id: uid(), exId: exercise.id, series: String(Number(state.series)),
-                reps: state.reps.trim(), recupero: state.rest };
-              addItem(newItem);
-              saveDB(); redraw(day, newItem.id);
-            }
-            state.selected = state.selected.filter((id) => id !== exercise.id);
-            open();
-          }, open, query);
-        }
+      openExercisePicker(() => {}, { batch: true, day, state, planChoice: !!planDay, pick,
+        describe: (exId) => valuesText(exId, state.values[exId]),
+        onConfirm: confirm,
+        onReview: () => review(state.selected[0]),
+        onCreate: (query) => openPlanExerciseEditor((exercise) => {
+          const present = day.items.some((item) => item.exId === exercise.id);
+          if (!present && !state.selected.includes(exercise.id)) pick(exercise.id);
+          state.query = ''; state.group = '';
+          open();
+          return !present;
+        }, open, query, state.group)
       });
+    }
+    /* Un esercizio aperto alla volta: gli altri restano su una riga. */
+    function review(current, showProblem = false) {
+      const ov = openSheet('Serie e ripetizioni', '<div class="quick-values" data-testid="list-quick-values"></div>',
+        '<button class="btn btn-outline" id="quick-back" data-testid="button-values-back">Indietro</button>' +
+        '<button class="btn btn-primary" id="quick-values-confirm" data-testid="button-values-confirm"></button>', { noFocus: true });
+      ov.classList.add('quick-picker');
+      fitSheet(ov);
+      const list = ov.querySelector('.quick-values');
+      ov.querySelector('#quick-back').onclick = open;
+      ov.querySelector('#quick-values-confirm').onclick = () => confirm();
+      function draw() {
+        ov.querySelector('#quick-values-confirm').textContent = 'Aggiungi (' + state.selected.length + ')';
+        list.innerHTML = state.selected.map((id) => {
+          const v = state.values[id], kind = kindOf(id), on = id === current;
+          const same = state.selected.filter((other) => kindOf(other) === kind).length;
+          const field = (key, label, mode) => '<label class="field"><span>' + label + '</span><input class="input input-num" inputmode="' + mode + '" maxlength="40" value="' + esc(v[key]) + '" data-value="' + key + '" data-testid="input-value-' + key + '"' + (key === 'rest' ? ' placeholder="—"' : '') + '></label>';
+          const chip = (attrs, text, active) => '<button type="button" class="quick-chip" ' + attrs + ' aria-pressed="' + active + '">' + esc(text) + '</button>';
+          return '<section class="quick-value' + (on ? ' open' : '') + '" data-value-ex="' + esc(id) + '"><div class="quick-value-head">' +
+            '<button type="button" class="quick-value-toggle" data-value-open aria-expanded="' + on + '"><span>' + esc(exById(id)?.name || '?') + '</span><small>' + esc(valuesText(id, v)) + '</small></button>' +
+            '<button type="button" class="btn-icon" data-value-remove aria-label="Togli ' + esc(exById(id)?.name || 'esercizio') + '">' + ICONS.x + '</button></div>' +
+            (on ? '<div class="quick-chips">' + PRESETS[kind].sets.map(([n, r]) => chip('data-set-series="' + n + '" data-set-reps="' + r + '"', n + '×' + r + (kind === 'timed' ? ' s' : ''), v.series === n && v.reps === r)).join('') + '</div>' +
+              (PRESETS[kind].rest.length ? '<div class="quick-chips"><span>Recupero</span>' + PRESETS[kind].rest.map((r) => chip('data-set-rest="' + r + '"', r + ' s', v.rest === r)).join('') + '</div>' : '') +
+              '<div class="item-fields">' + field('series', 'Serie', 'numeric') + field('reps', repsLabel(id), 'text') + field('rest', 'Recupero (s)', 'numeric') + '</div>' +
+              '<p class="local-error" role="alert" data-value-error></p>' +
+              (same > 1 ? '<button type="button" class="btn btn-ghost btn-sm" data-value-all data-testid="button-values-all">Usa questi valori per tutti</button>' : '') : '') + '</section>';
+        }).join('');
+        list.querySelectorAll('[data-value-ex]').forEach((row) => {
+          const id = row.dataset.valueEx, v = state.values[id];
+          const showError = () => { const box = row.querySelector('[data-value-error]'); if (box) box.textContent = problem(v)?.[1] || ''; };
+          row.querySelector('[data-value-open]').onclick = () => { current = current === id ? '' : id; draw(); list.querySelector('.open')?.scrollIntoView({ block: 'nearest' }); };
+          row.querySelector('[data-value-remove]').onclick = () => {
+            state.selected.splice(state.selected.indexOf(id), 1);
+            delete state.values[id];
+            if (!state.selected.length) { open(); return; }
+            if (current === id) current = state.selected[0];
+            draw();
+          };
+          row.querySelectorAll('.quick-chip').forEach((button) => button.onclick = () => {
+            if (button.dataset.setRest) v.rest = button.dataset.setRest;
+            else { v.series = button.dataset.setSeries; v.reps = button.dataset.setReps; }
+            draw();
+          });
+          row.querySelectorAll('[data-value]').forEach((input) => {
+            selectOnFocus(input);
+            input.addEventListener('input', () => {
+              v[input.dataset.value] = input.value.trim();
+              row.querySelector('small').textContent = valuesText(id, v);
+              row.querySelectorAll('.quick-chip').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.setRest ? v.rest === button.dataset.setRest : v.series === button.dataset.setSeries && v.reps === button.dataset.setReps)));
+              row.querySelector('[data-value-error]').textContent = '';
+            });
+            input.addEventListener('change', showError);
+          });
+          const all = row.querySelector('[data-value-all]');
+          if (all) all.onclick = () => {
+            if (problem(v)) { showError(); return; }
+            state.selected.filter((other) => kindOf(other) === kindOf(id)).forEach((other) => { state.values[other] = { ...v }; });
+            draw();
+            toast(kindOf(id) === 'reps' ? 'Valori copiati sugli altri esercizi, tranne cardio e a tempo' : 'Valori copiati sugli esercizi dello stesso tipo');
+          };
+        });
+      }
+      draw();
+      if (showProblem) {
+        const [key, message] = problem(state.values[current]);
+        list.querySelector('[data-value-error]').textContent = message;
+        list.querySelector('.open [data-value="' + key + '"]').focus();
+      }
     }
     open();
   }
   return { count, prepare, prefill, add };
 })();
 
-/* Risultati sopra, ricerca fissa sotto. La lista non sposta la ricerca fuori schermo. */
-function openExercisePicker(onPick, opts = {}) {
-  const batch = !!opts.batch;
-  const state = opts.state || { selected: [], query: '', group: '' };
-  const selected = state.selected;
-  const groups = [...new Set(db.exercises.map((ex) => ex.group))].sort((a, b) => a.localeCompare(b, 'it'));
-  const ov = openSheet(batch ? 'Aggiungi esercizi' : 'Scegli esercizio',
-    '<div class="quick-result-heading"><span id="quick-result-count" role="status" aria-live="polite"></span>' +
-    '<button class="btn btn-ghost btn-sm" id="quick-clear" data-testid="button-clear-selection"' + (batch ? '' : ' hidden') + '>Azzera selezione</button></div>' +
-    '<div class="picker-list" id="pick-list" role="region" aria-label="Risultati esercizi" data-testid="list-picker-results"></div>' +
-    '<div class="quick-controls"><label class="field quick-search"><span>Cerca esercizio</span><input class="input" id="pick-search" type="search" placeholder="Nome esercizio…" aria-label="Cerca esercizio" data-testid="input-search-ex" autocomplete="off"></label>' +
-    '<label class="field quick-group"><span>Gruppo</span><select class="select" id="quick-group" data-testid="select-picker-group"><option value="">Tutti i gruppi</option>' +
-    groups.map((g) => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') + '</select></label>' +
-    (batch ? '<details class="quick-defaults" data-testid="details-common"><summary data-testid="button-common-settings">Impostazioni comuni · <span id="quick-default-label"></span></summary>' +
-      '<div class="item-fields"><label class="field"><span>Serie</span><input class="input input-num" id="quick-series" inputmode="numeric" maxlength="2" data-testid="input-common-series"></label>' +
-      '<label class="field"><span>Ripetizioni</span><input class="input input-num" id="quick-reps" maxlength="40" data-testid="input-common-reps"></label>' +
-      '<label class="field"><span>Recupero (s)</span><input class="input input-num" id="quick-rest" inputmode="numeric" maxlength="4" placeholder="Facoltativo" data-testid="input-common-rest"></label></div>' +
-      '<p class="quick-help">Solo per gli esercizi che aggiungi ora. Potrai modificarli uno per uno nella scheda.</p></details>' : '') +
-    (opts.planChoice ? '<label class="session-plan-check"><input type="checkbox" id="quick-to-plan" data-testid="check-add-plan"> Aggiungi anche alla scheda</label>' : '') +
-    '<p class="local-error quick-error" id="quick-error" role="alert" hidden></p></div>',
-    batch ? '<button class="btn btn-outline" id="quick-create" data-testid="button-picker-create">Crea nuovo</button>' +
-      '<button class="btn btn-primary" id="quick-confirm" data-testid="button-picker-confirm" disabled>Aggiungi (0)</button>' : null);
-  ov.classList.add('quick-picker');
-  const list = ov.querySelector('#pick-list');
-  const input = ov.querySelector('#pick-search');
-  const filter = ov.querySelector('#quick-group');
-  const error = ov.querySelector('#quick-error');
-  input.value = state.query; filter.value = state.group;
-  const present = new Set(opts.day?.items.map((item) => item.exId) || []);
-  function updateSummary() {
-    if (!batch) return;
-    ov.querySelector('#quick-confirm').textContent = 'Aggiungi (' + selected.length + ')';
-    ov.querySelector('#quick-confirm').disabled = !selected.length;
-    ov.querySelector('#quick-clear').disabled = !selected.length;
-    ov.querySelector('#quick-default-label').textContent = state.series + ' × ' + state.reps + (state.rest ? ' · ' + state.rest + ' s' : '');
-  }
-  function draw(reset = true) {
-    const query = searchText(state.query);
-    const matches = db.exercises.filter((ex) => !ex.archived && exerciseMatches(ex, query) && (!state.group || ex.group === state.group));
-    matches.sort((a, b) => {
-      const near = (ex) => opts.near && ex.group === opts.near ? 0 : 1;
-      if (near(a) !== near(b)) return near(a) - near(b);
-      // Prima chi inizia come la ricerca, poi chi ha tutte le parole nel nome, infine sinonimi e gruppo.
-      const first = (ex) => {
-        if (!query) return 0;
-        const name = searchText(ex.name), words = query.split(' ');
-        if (name.startsWith(query)) return 0;
-        if (words.every((word) => name.includes(word))) return name.startsWith(words[0]) ? 1 : 2;
-        return (BUILTIN_ALIASES.get(ex.id) || '').startsWith(query) ? 3 : 4;
-      };
-      return first(a) - first(b) || a.name.localeCompare(b.name, 'it');
-    });
-    ov.querySelector('#quick-result-count').textContent = matches.length + (matches.length === 1 ? ' risultato' : ' risultati') +
-      (batch ? ' · ' + selected.length + ' selezionati' : '');
-    list.innerHTML = matches.length ? matches.map((ex) => {
-      const checked = selected.includes(ex.id);
-      const exists = present.has(ex.id);
-      return '<button class="picker-item' + (checked ? ' quick-selected' : '') + '" data-ex="' + esc(ex.id) + '" data-testid="pick-' + esc(ex.id) + '"' +
-        (batch ? ' aria-pressed="' + checked + '"' : '') + (exists ? ' disabled' : '') + '><span class="quick-ex-name">' + esc(ex.name) +
-        '<small>' + esc(ex.group) + (opts.near === ex.group && !exists ? ' · Stesso muscolo' : '') + (exists ? ' · Già nel giorno' : checked ? ' · Scelto n. ' + (selected.indexOf(ex.id) + 1) : '') + '</small></span>' +
-        '<span class="plus" aria-hidden="true">' + (exists ? '—' : checked ? '✓' : '+') + '</span></button>';
-    }).join('') : '<p class="quick-empty">' + (batch ? 'Nessun risultato. Cambia ricerca o gruppo, oppure tocca “Crea nuovo”.' : 'Nessun risultato. Cambia ricerca o gruppo.') + '</p>';
-    list.querySelectorAll('[data-ex]').forEach((button) => button.addEventListener('click', () => {
-      if (!batch) { closeSheet(); onPick(exById(button.dataset.ex)); return; }
-      const id = button.dataset.ex;
-      const index = selected.indexOf(id);
-      if (index >= 0) selected.splice(index, 1); else selected.push(id);
-      draw(false); updateSummary();
-    }));
-    if (reset) list.scrollTop = 0;
-  }
-  input.addEventListener('input', () => { state.query = input.value; draw(); });
-  filter.addEventListener('change', () => { state.group = filter.value; draw(); });
-  if (batch) {
-    function showError(message) {
-      if (!message) return;
-      error.textContent = message; error.hidden = false;
-      ov.querySelector('details').open = true;
-      error.scrollIntoView({ block: 'nearest' });
-    }
-    for (const [field, id] of [['series', 'quick-series'], ['reps', 'quick-reps'], ['rest', 'quick-rest']]) {
-      const control = ov.querySelector('#' + id);
-      control.value = state[field];
-      control.addEventListener('input', () => { state[field] = control.value.trim(); error.hidden = true; updateSummary(); });
-    }
-    const toPlan = ov.querySelector('#quick-to-plan');
-    if (toPlan) { toPlan.checked = !!state.toPlan; toPlan.onchange = () => { state.toPlan = toPlan.checked; }; }
-    ov.querySelector('#quick-clear').onclick = () => { selected.splice(0); draw(false); updateSummary(); };
-    ov.querySelector('#quick-confirm').onclick = () => {
-      showError(opts.onConfirm());
-    };
-    ov.querySelector('#quick-create').onclick = () => showError(opts.onCreate(state.query));
-  }
-  draw(); updateSummary();
-  // Sitecase/WebKit può ridurre solo il visual viewport quando apre la tastiera.
+/* Adatta il foglio quando la tastiera riduce solo il visual viewport (Sitecase/WebKit). */
+function fitSheet(ov) {
   const viewport = window.visualViewport;
   function fit() {
     if (!ov.isConnected) return;
@@ -3312,6 +3310,9 @@ function openExercisePicker(onPick, opts = {}) {
       ov.style.height = viewport.height + 'px';
       ov.style.bottom = 'auto';
     }
+    // Con la tastiera aperta il campo in uso deve restare visibile.
+    const field = document.activeElement;
+    if (field?.matches('.quick-values input') && ov.contains(field)) field.scrollIntoView({ block: 'nearest' });
   }
   fit();
   viewport?.addEventListener('resize', fit);
@@ -3324,6 +3325,106 @@ function openExercisePicker(onPick, opts = {}) {
     }
   });
   observer.observe(document.body, { childList: true });
+}
+
+/* Quante volte usi ogni esercizio: una per allenamento e una per ogni giorno di scheda. */
+function exerciseUsage() {
+  const usage = new Map();
+  const add = (id) => usage.set(id, (usage.get(id) || 0) + 1);
+  db.sessions.forEach((session) => session.entries.forEach((entry) => add(entry.exId)));
+  db.schede.forEach((plan) => plan.days.forEach((day) => day.items.forEach((item) => add(item.exId))));
+  return usage;
+}
+
+/* Risultati sopra, ricerca fissa sotto. La lista non sposta la ricerca fuori schermo. */
+function openExercisePicker(onPick, opts = {}) {
+  const TOP = 12;
+  const batch = !!opts.batch;
+  const state = opts.state || { selected: [], query: '', group: '' };
+  const selected = state.selected;
+  const usage = exerciseUsage();
+  const groups = [...new Set(db.exercises.filter((ex) => !ex.archived).map((ex) => ex.group))].sort((a, b) => a.localeCompare(b, 'it'));
+  const ov = openSheet(batch ? 'Aggiungi esercizi' : 'Scegli esercizio',
+    '<div class="quick-result-heading"><span id="quick-result-count" role="status" aria-live="polite"></span>' +
+    '<button class="btn btn-ghost btn-sm" id="quick-clear" data-testid="button-clear-selection"' + (batch ? '' : ' hidden') + '>Azzera selezione</button></div>' +
+    '<div class="picker-list" id="pick-list" role="region" aria-label="Risultati esercizi" data-testid="list-picker-results"></div>' +
+    '<div class="quick-controls"><div class="quick-chips quick-groups" role="group" aria-label="Gruppo muscolare" data-testid="picker-groups">' +
+    ['', ...groups].map((g) => '<button type="button" class="quick-chip" data-group="' + esc(g) + '">' + esc(g || 'Tutti') + '</button>').join('') + '</div>' +
+    '<input class="input" id="pick-search" type="search" placeholder="Cerca esercizio…" aria-label="Cerca esercizio" data-testid="input-search-ex" autocomplete="off">' +
+    (opts.planChoice ? '<label class="session-plan-check"><input type="checkbox" id="quick-to-plan" data-testid="check-add-plan"> Aggiungi anche alla scheda</label>' : '') + '</div>',
+    batch ? '<button class="btn btn-outline" id="quick-review" data-testid="button-picker-review" disabled>Serie e rip.</button>' +
+      '<button class="btn btn-primary" id="quick-confirm" data-testid="button-picker-confirm" disabled>Aggiungi (0)</button>' : null, { noFocus: true });
+  ov.classList.add('quick-picker');
+  const list = ov.querySelector('#pick-list');
+  const input = ov.querySelector('#pick-search');
+  const chips = [...ov.querySelectorAll('[data-group]')];
+  input.value = state.query;
+  const present = new Set(opts.day?.items.map((item) => item.exId) || []);
+  function updateSummary() {
+    if (!batch) return;
+    ov.querySelector('#quick-confirm').textContent = 'Aggiungi (' + selected.length + ')';
+    ['#quick-confirm', '#quick-review', '#quick-clear'].forEach((id) => { ov.querySelector(id).disabled = !selected.length; });
+  }
+  function rowHTML(ex) {
+    const checked = selected.includes(ex.id);
+    const exists = present.has(ex.id);
+    return '<button class="picker-item' + (checked ? ' quick-selected' : '') + '" data-ex="' + esc(ex.id) + '" data-testid="pick-' + esc(ex.id) + '"' +
+      (batch ? ' aria-pressed="' + checked + '"' : '') + (exists ? ' disabled' : '') + '><span class="quick-ex-name">' + esc(ex.name) +
+      '<small>' + (checked ? esc(opts.describe(ex.id)) : esc(ex.group) + (opts.near === ex.group && !exists ? ' · Stesso muscolo' : '') + (exists ? ' · Già nel giorno' : '')) + '</small></span>' +
+      '<span class="plus" aria-hidden="true">' + (exists ? '—' : checked ? '✓' : '+') + '</span></button>';
+  }
+  function draw(reset = true) {
+    const query = searchText(state.query);
+    const matches = db.exercises.filter((ex) => !ex.archived && exerciseMatches(ex, query) && (!state.group || ex.group === state.group));
+    const used = (ex) => (present.has(ex.id) ? 0 : usage.get(ex.id) || 0);
+    const byName = (a, b) => a.name.localeCompare(b.name, 'it');
+    // Prima chi inizia come la ricerca, poi chi ha tutte le parole nel nome, infine sinonimi e gruppo.
+    const rank = (ex) => {
+      if (!query) return 0;
+      const name = searchText(ex.name), words = query.split(' ');
+      if (name.startsWith(query)) return 0;
+      if (words.every((word) => name.includes(word))) return name.startsWith(words[0]) ? 1 : 2;
+      return (BUILTIN_ALIASES.get(ex.id) || '').startsWith(query) ? 3 : 4;
+    };
+    const near = (ex) => (opts.near && ex.group === opts.near ? 0 : 1);
+    matches.sort((a, b) => near(a) - near(b) || rank(a) - rank(b) || (query || opts.near ? used(b) - used(a) : 0) || byName(a, b));
+    // Senza ricerca: in cima quelli che usi di più, sotto tutti gli altri in ordine alfabetico.
+    const top = query || opts.near ? [] : matches.filter(used).sort((a, b) => used(b) - used(a) || byName(a, b)).slice(0, TOP);
+    const rest = top.length ? matches.filter((ex) => !top.includes(ex)) : matches;
+    const title = (text) => '<h3 class="picker-group-label">' + text + '</h3>';
+    ov.querySelector('#quick-result-count').textContent = batch && selected.length ?
+      selected.length + (selected.length === 1 ? ' scelto' : ' scelti') + ' · ultimo: ' + exById(selected.at(-1)).name :
+      matches.length + (matches.length === 1 ? ' risultato' : ' risultati');
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.group === state.group)));
+    list.innerHTML = (top.length ? title('I più usati') + top.map(rowHTML).join('') + (rest.length ? title('Tutti gli altri') : '') : '') + rest.map(rowHTML).join('') +
+      (matches.length ? '' : '<p class="quick-empty">Nessun risultato. Cambia ricerca o gruppo' + (batch ? ', oppure crea l’esercizio.' : '.') + '</p>') +
+      (batch ? '<button class="picker-item quick-new" id="quick-create" data-testid="button-picker-create"><span class="quick-ex-name">' + (state.query.trim() ? 'Crea “' + esc(state.query.trim()) + '”' : 'Non lo trovi? Crealo') + '</span><span class="plus" aria-hidden="true">+</span></button>' : '');
+    list.querySelectorAll('[data-ex]').forEach((button) => button.addEventListener('click', () => {
+      if (!batch) { closeSheet(); onPick(exById(button.dataset.ex)); return; }
+      const id = button.dataset.ex;
+      const index = selected.indexOf(id);
+      if (index >= 0) selected.splice(index, 1); else opts.pick(id);
+      // Scelto dalla ricerca: il campo si svuota ed è pronto per il prossimo.
+      const found = index < 0 && !!state.query;
+      if (found) { state.query = ''; input.value = ''; }
+      draw(found); updateSummary();
+    }));
+    const create = list.querySelector('#quick-create');
+    if (create) create.onclick = () => opts.onCreate(state.query.trim());
+    if (reset) list.scrollTop = 0;
+  }
+  input.addEventListener('input', () => { state.query = input.value; draw(); });
+  chips.forEach((chip) => chip.addEventListener('click', () => { state.group = chip.dataset.group; draw(); }));
+  if (batch) {
+    const toPlan = ov.querySelector('#quick-to-plan');
+    if (toPlan) { toPlan.checked = !!state.toPlan; toPlan.onchange = () => { state.toPlan = toPlan.checked; }; }
+    ov.querySelector('#quick-clear').onclick = () => { selected.splice(0); state.values = {}; draw(false); updateSummary(); };
+    ov.querySelector('#quick-confirm').onclick = () => opts.onConfirm();
+    ov.querySelector('#quick-review').onclick = () => opts.onReview();
+  }
+  draw(); updateSummary();
+  chips.find((chip) => chip.dataset.group === state.group)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  fitSheet(ov);
 }
 
 /* Conferma in-page (niente confirm() nativo) */
@@ -3803,7 +3904,7 @@ const PalestraSessionEdit = (() => {
       '" type="text" inputmode="' + mode + '" maxlength="40" value="' + esc(value ?? '') + '" data-testid="input-se-' + key + '"></div>';
     const ov = openSheet('Modifica esercizio',
       '<p><strong>' + esc(nameOf(item)) + '</strong></p>' +
-      '<div class="item-fields">' + field('series', 'Serie', 'numeric', item.series) + field('reps', isTimed(item.exId) ? 'Secondi' : 'Rip', 'text', item.reps) +
+      '<div class="item-fields">' + field('series', 'Serie', 'numeric', item.series) + field('reps', repsLabel(item.exId), 'text', item.reps) +
       field('recupero', noRest ? 'Senza pausa' : 'Recupero (s)', 'numeric', noRest ? '0' : item.recupero) + '</div>' +
       '<p class="local-error" role="alert" data-se-error></p>' +
       (inPlan ? '<label class="session-plan-check"><input type="checkbox" data-se-plan data-testid="check-se-plan"' + (toPlan ? ' checked' : '') + '> Applica anche alla scheda</label>' +
@@ -3918,7 +4019,7 @@ function renderActiveSession() {
     const last = lastSessionWith(it.exId);
     html += '<div class="ex-block" data-exblock="' + it.exId + '" data-item="' + as.dayId + ':' + it.id + '">' +
       '<div class="ex-block-head"><h3>' + PalestraIntensity.prefix(day, it) + esc(ex.name) + '</h3>' +
-      '<span class="target"><strong>' + (isCardio(it.exId) ? esc(it.series) + (Number(it.series) === 1 ? ' blocco' : ' blocchi') : esc(it.series) + '×' + esc(it.reps) + (isTimed(it.exId) && /^\s*\d+(\s*[-–]\s*\d+)?\s*$/.test(it.reps) ? ' s' : '')) + '</strong>' + (it.recupero ? '<small>' + esc(it.recupero) + ' rec</small>' : '') + '</span>' +
+      '<span class="target"><strong>' + (isCardio(it.exId) ? esc(it.series) + (Number(it.series) === 1 ? ' blocco' : ' blocchi') + (/min|km|sec/i.test(it.reps) ? ' · ' + esc(it.reps) : '') : esc(it.series) + '×' + esc(it.reps) + (isTimed(it.exId) && /^\s*\d+(\s*[-–]\s*\d+)?\s*$/.test(it.reps) ? ' s' : '')) + '</strong>' + (it.recupero ? '<small>' + esc(it.recupero) + ' rec</small>' : '') + '</span>' +
       '<button class="btn-icon ex-edit-btn" data-session-edit="' + it.id + '" data-testid="button-session-edit-' + it.exId + '" aria-label="Modifica ' + esc(ex.name) + '">' + editIcon + '</button></div>';
 
     html += PalestraIntensity.infoHTML(day, it, true);
@@ -4572,7 +4673,7 @@ function renderSchedaDetail(id) {
           '<button class="btn-icon" style="min-width:36px;min-height:36px" data-itemdel="' + d.id + ':' + it.id + '" aria-label="Rimuovi esercizio" data-testid="button-itemdel-' + it.id + '">' + ICONS.x + '</button></div>' +
           PalestraIntensity.planHTML(d, it) + '<div class="item-fields">' +
           '<div class="field"><label for="sr-' + it.id + '">Serie</label><input class="input input-num" id="sr-' + it.id + '" type="text" inputmode="numeric" value="' + esc(it.series) + '" data-itemfield="series" data-testid="input-series-' + it.id + '"></div>' +
-          '<div class="field"><label for="rp-' + it.id + '">' + (isTimed(it.exId) ? 'Secondi' : 'Rip') + '</label><input class="input input-num" id="rp-' + it.id + '" type="text" inputmode="text" value="' + esc(it.reps) + '" data-itemfield="reps" data-testid="input-reps-' + it.id + '"></div>' +
+          '<div class="field"><label for="rp-' + it.id + '">' + repsLabel(it.exId) + '</label><input class="input input-num" id="rp-' + it.id + '" type="text" inputmode="text" value="' + esc(it.reps) + '" data-itemfield="reps" data-testid="input-reps-' + it.id + '"></div>' +
           '<div class="field"><label for="rc-' + it.id + '">Recupero (s)</label><input class="input input-num" id="rc-' + it.id + '" type="text" inputmode="numeric" placeholder="—" value="' + esc(it.recupero || '') + '" data-itemfield="recupero" data-testid="input-rec-' + it.id + '"></div>' +
           '</div></div>';
         }
@@ -4605,6 +4706,7 @@ function renderSchedaDetail(id) {
     const d = s.days.find((x) => x.id === inp.dataset.dayname);
     d.name = inp.value.trim() || d.name; saveDB();
   }));
+  $app.querySelectorAll('[data-itemfield]').forEach(selectOnFocus);
   $app.querySelectorAll('[data-itemfield]').forEach((inp) => inp.addEventListener('change', () => {
     const [dayId, itemId] = inp.closest('[data-item]').dataset.item.split(':');
     const d = s.days.find((x) => x.id === dayId);
